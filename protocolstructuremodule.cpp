@@ -1125,7 +1125,7 @@ static std::string to_formatted_string(double number, int precision);
 std::string to_formatted_string(double number, int precision)
 {
     // This function exists becuase of a bug in GCC which prevents this from working correctly:
-    // string = (std::stringstream() << std::setprecision(7) << _pg_user1->indices[_pg_i]).str()
+    // string = (std::stringstream() << std::setprecision(7) << pg_user1->indices[pg_i]).str()
 
     std::stringstream stream;
     stream << std::setprecision(precision);

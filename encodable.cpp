@@ -246,7 +246,7 @@ std::string Encodable::getEncodeFieldAccess(bool isStructureMember, const std::s
     if(isStructureMember)
     {
         if(support.language == ProtocolSupport::c_language)
-            access = "_pg_user->" + variable; // Access via structure pointer
+            access = "pg_user->" + variable; // Access via structure pointer
         else
             access = variable;                // Access via implicit class reference
     }
@@ -259,9 +259,9 @@ std::string Encodable::getEncodeFieldAccess(bool isStructureMember, const std::s
     {
         if(isArray() && !isString())
         {
-            access += "[_pg_i]";
+            access += "[pg_i]";
             if(is2dArray())
-                access += "[_pg_j]";
+                access += "[pg_j]";
         }
 
         // If we are a structure, and the language is C, we need the address of
@@ -301,7 +301,7 @@ std::string Encodable::getDecodeFieldAccess(bool isStructureMember, const std::s
     if(isStructureMember)
     {
         if(support.language == ProtocolSupport::c_language)
-            access = "_pg_user->" + variable; // Access via structure pointer
+            access = "pg_user->" + variable; // Access via structure pointer
         else
             access = variable;                // Access via implicit class reference
 
@@ -310,9 +310,9 @@ std::string Encodable::getDecodeFieldAccess(bool isStructureMember, const std::s
             // Apply array access rules also, strings are left alone, they are already pointers
             if(isArray() && !isString())
             {
-                access += "[_pg_i]";          // Array de-reference
+                access += "[pg_i]";          // Array de-reference
                 if(is2dArray())
-                    access += "[_pg_j]";
+                    access += "[pg_j]";
 
             }
 
@@ -329,9 +329,9 @@ std::string Encodable::getDecodeFieldAccess(bool isStructureMember, const std::s
                 access = variable;                // Access via string pointer
             else if(isArray())
             {
-                access = variable + "[_pg_i]";    // Array de-reference
+                access = variable + "[pg_i]";    // Array de-reference
                 if(is2dArray())
-                    access += "[_pg_j]";
+                    access += "[pg_j]";
 
                 // If we are a structure, and the language is C, we need the address of the structure.
                 if(!isPrimitive() && (support.language == ProtocolSupport::c_language))
@@ -365,22 +365,22 @@ std::string Encodable::getEncodeArrayIterationCode(const std::string& spacing, b
     {
         if(variableArray.empty())
         {
-            output += spacing + "for(_pg_i = 0; _pg_i < " + array + "; _pg_i++)\n";
+            output += spacing + "for(pg_i = 0; pg_i < " + array + "; pg_i++)\n";
         }
         else
         {
-            output += spacing + "for(_pg_i = 0; _pg_i < (unsigned)" + getEncodeFieldAccess(isStructureMember, variableArray) + " && _pg_i < " + array + "; _pg_i++)\n";
+            output += spacing + "for(pg_i = 0; pg_i < (unsigned)" + getEncodeFieldAccess(isStructureMember, variableArray) + " && pg_i < " + array + "; pg_i++)\n";
         }
 
         if(is2dArray())
         {
             if(variable2dArray.empty())
             {
-                output += spacing + TAB_IN + "for(_pg_j = 0; _pg_j < " + array2d + "; _pg_j++)\n";
+                output += spacing + TAB_IN + "for(pg_j = 0; pg_j < " + array2d + "; pg_j++)\n";
             }
             else
             {
-                output += spacing + TAB_IN + "for(_pg_j = 0; _pg_j < (unsigned)" + getEncodeFieldAccess(isStructureMember, variable2dArray) + " && _pg_j < " + array2d + "; _pg_j++)\n";
+                output += spacing + TAB_IN + "for(pg_j = 0; pg_j < (unsigned)" + getEncodeFieldAccess(isStructureMember, variable2dArray) + " && pg_j < " + array2d + "; pg_j++)\n";
             }
         }
 
@@ -405,22 +405,22 @@ std::string Encodable::getDecodeArrayIterationCode(const std::string& spacing, b
     {
         if(variableArray.empty())
         {
-            output += spacing + "for(_pg_i = 0; _pg_i < " + array + "; _pg_i++)\n";
+            output += spacing + "for(pg_i = 0; pg_i < " + array + "; pg_i++)\n";
         }
         else
         {
-            output += spacing + "for(_pg_i = 0; _pg_i < (unsigned)" + getDecodeFieldAccess(isStructureMember, variableArray) + " && _pg_i < " + array + "; _pg_i++)\n";
+            output += spacing + "for(pg_i = 0; pg_i < (unsigned)" + getDecodeFieldAccess(isStructureMember, variableArray) + " && pg_i < " + array + "; pg_i++)\n";
         }
 
         if(is2dArray())
         {
             if(variable2dArray.empty())
             {
-                output += spacing + TAB_IN + "for(_pg_j = 0; _pg_j < " + array2d + "; _pg_j++)\n";
+                output += spacing + TAB_IN + "for(pg_j = 0; pg_j < " + array2d + "; pg_j++)\n";
             }
             else
             {
-                output += spacing + TAB_IN + "for(_pg_j = 0; _pg_j < (unsigned)" + getDecodeFieldAccess(isStructureMember, variable2dArray) + " && _pg_j < " + array2d + "; _pg_j++)\n";
+                output += spacing + TAB_IN + "for(pg_j = 0; pg_j < (unsigned)" + getDecodeFieldAccess(isStructureMember, variable2dArray) + " && pg_j < " + array2d + "; pg_j++)\n";
             }
         }
 

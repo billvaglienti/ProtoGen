@@ -15,7 +15,7 @@
 #include <fstream>
 
 // The version of the protocol generator is set here
-const std::string ProtocolParser::genVersion = "3.6.l";
+const std::string ProtocolParser::genVersion = "3.7.a";
 
 /*!
  * \brief ProtocolParser::ProtocolParser
@@ -1379,8 +1379,15 @@ void ProtocolParser::outputMarkdown(std::string inlinecss)
     if (!docsDir.empty())
         basepath = docsDir;
 
-    std::string filename = basepath + name + ".markdown";
+    std::string basename = name;
+
+    // Use the title if we have one
+    if(!title.empty())
+        basename = title;
+
+    std::string filename = basepath + basename + ".markdown";
     std::string filecontents = "\n\n";
+
     ProtocolFile file(filename, support, false);
 
     std::vector<std::string> packetids;
@@ -1492,24 +1499,25 @@ void ProtocolParser::outputMarkdown(std::string inlinecss)
     file.flush();
 
     // Write html documentation
-    std::string htmlfile =  basepath + name + ".html";
+    std::string htmlfile =  basepath + basename + ".html";
     std::cout << "Writing HTML documentation to " << htmlfile << std::endl;
     #if defined(__APPLE__) && defined(__MACH__)
-    std::system(("/usr/local/bin/MultiMarkdown " + filename + " > " + htmlfile).c_str());
+    std::system(("/usr/local/bin/MultiMarkdown \"" + filename + "\" > \"" + htmlfile + "\"").c_str());
     #else
-    std::system(("multimarkdown " + filename + " > " + htmlfile).c_str());
+    std::system(("multimarkdown \"" + filename + \"" > \"" + htmlfile + "\"").c_str());
     #endif
 
     if (latexEnabled)
     {
         // Write LaTeX documentation
-        std::string latexfile =  basepath + name + ".tex";
+        std::string latexfile =  basepath + basename + ".tex";
         std::cout << "Writing LaTeX documentation to " << latexfile << "\n";
 
         #if defined(__APPLE__) && defined(__MACH__)
-        std::system(("/usr/local/bin/MultiMarkdown " + filename + " > " + latexfile + " --to=latex").c_str());
+        std::system(("/usr/local/bin/MultiMarkdown \"" + filename + "\" > \"" + latexfile + "\"" + " --to=latex").c_str());
+
         #else
-        std::system(("multimarkdown " + filename + " > " + latexfile + " --to=latex").c_str());
+        std::system(("multimarkdown \"" + filename + \"" > \"" + latexfile + "\"" + " --to=latex").c_str());
         #endif
     }
 }

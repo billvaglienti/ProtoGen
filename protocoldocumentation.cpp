@@ -10,7 +10,7 @@ const std::string ProtocolDocumentation::TAB_IN = "    ";
 std::vector<std::string> ProtocolDocumentation::keywords = {"auto", "double", "int", "struct", "break", "else", "long", "switch", "case", "enum", "register", "typedef", "char", "extern", "return", "union", "const", "float", "short", "unsigned", "continue", "for", "signed", "void", "default", "goto", "sizeof", "volatile", "do", "if", "static", "while", "bool" };
 
 //! The list of protogen variable names, visible to all encodables
-std::vector<std::string> ProtocolDocumentation::variablenames = {"_pg_user", "_pg_user1", "_pg_user2", "_pg_data", "_pg_i", "_pg_j", "_pg_byteindex", "_pg_bytecount", "_pg_numBytes", "_pg_bitfieldbytes", "_pg_tempbitfield", "_pg_templongbitfield", "_pg_bitfieldindex", "_pg_good", "_pg_struct1", "_pg_struct2", "_pg_prename", "_pg_report"};
+std::vector<std::string> ProtocolDocumentation::variablenames = {"pg_user", "pg_user1", "pg_user2", "pg_data", "pg_i", "pg_j", "pg_byteindex", "pg_bytecount", "pg_numBytes", "pg_bitfieldbytes", "pg_tempbitfield", "pg_templongbitfield", "pg_bitfieldindex", "pg_good", "pg_struct1", "pg_struct2", "pg_prename", "pg_report"};
 
 //! Construct the document object, with details about the overall protocol
 ProtocolDocumentation::ProtocolDocumentation(ProtocolParser* parse, std::string Parent, ProtocolSupport supported) :

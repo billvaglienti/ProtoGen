@@ -1,5 +1,4 @@
 #include "protocolbitfield.h"
-#include <iomanip>
 #include <sstream>
 
 void ProtocolBitfield::generatetest(ProtocolSupport support)
@@ -364,7 +363,7 @@ std::string ProtocolBitfield::getComplexDecodeString(const std::string& spacing,
         // This mask protects against any other bits we don't want
         std::string mask = " & 0x" + toUpper(stream.str());
 
-        output += spacing + argument + " = (" + dataname + "[" + dataindex + offset + "]" + mask + ");\n\n";
+        output += spacing + argument + " = (" + dataname + "[" + dataindex + offset + "]" + mask + ");\n";
 
         // These bits are done
         numbits -= leadingbits;
@@ -384,7 +383,7 @@ std::string ProtocolBitfield::getComplexDecodeString(const std::string& spacing,
             offset = " + " + std::to_string(byteoffset);
 
         // Make space in the argument for the next most significant 8 bits
-        output += spacing + argument + " |= " + dataname + "[" + dataindex + offset + "];\n\n";
+        output += spacing + argument + " |= " + dataname + "[" + dataindex + offset + "];\n";
 
         byteoffset++;
         numbits -= 8;
@@ -408,7 +407,7 @@ std::string ProtocolBitfield::getComplexDecodeString(const std::string& spacing,
         // significant bits of the last byte we are going to use. By
         // Definition we don't need a mask because we are grabbing the
         // most significant bit in this case.
-        output += spacing + argument + " |= (" + dataname + "[" + dataindex + offset + "] >> " + std::to_string(8-numbits) + ");\n\n";
+        output += spacing + argument + " |= (" + dataname + "[" + dataindex + offset + "] >> " + std::to_string(8-numbits) + ");\n";
     }
 
     return output;
@@ -510,13 +509,13 @@ std::string ProtocolBitfield::getComplexEncodeString(const std::string& spacing,
         if(argument == "0")
         {
             // If the argument is the constant string "0" then shifting is not needed
-            output += spacing + dataname + "[" + dataindex + offset + "] = 0;\n\n";
+            output += spacing + dataname + "[" + dataindex + offset + "] = 0;\n";
         }
         else
         {
             // The least significant bits of value, encoded in the most
             // significant bits of the last byte we are going to use.
-            output += spacing + dataname + "[" + dataindex + offset + "] = (uint8_t)("+argument+" << "+std::to_string(8-remainder)+");\n\n";
+            output += spacing + dataname + "[" + dataindex + offset + "] = (uint8_t)("+argument+" << "+std::to_string(8-remainder)+");\n";
         }
 
         // Discard these bits, we have encoded them
@@ -541,14 +540,14 @@ std::string ProtocolBitfield::getComplexEncodeString(const std::string& spacing,
 
         if(argument == "0")
         {
-            // If the argument is the constant string "0" then shifting is not needed
-            output += spacing + dataname + "[" + dataindex + offset + "] = 0;\n\n";
+            // If the argument is the constant string "0" shifting is not needed
+            output += spacing + dataname + "[" + dataindex + offset + "] = 0;\n";
             byteoffset--;
             numbits -= 8;
         }
         else
         {
-            output += spacing + dataname + "[" + dataindex + offset + "] = (uint8_t)"+argument+";\n\n";
+            output += spacing + dataname + "[" + dataindex + offset + "] = (uint8_t)"+argument+";\n";
             byteoffset--;
             numbits -= 8;
 
@@ -575,4 +574,4 @@ std::string ProtocolBitfield::getComplexEncodeString(const std::string& spacing,
 
     return output;
 
-}// ProtocolBitfield::getEncodeString
+}// ProtocolBitfield::getComplexEncodeString

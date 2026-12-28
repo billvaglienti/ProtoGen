@@ -264,14 +264,14 @@ std::string ProtocolStructure::getEncodeString(int* bitcount, bool isStructureMe
 
     // The actual encode function
     if(support.language == ProtocolSupport::c_language)
-        output += spacing + "encode" + typeName + "(_pg_data, &_pg_byteindex, " + access + ");\n";
+        output += spacing + "encode" + typeName + "(pg_data, &pg_byteindex, " + access + ");\n";
     else
     {
         // Note that if we are an array the dereferencing is done by the array operator
         if(isStructureMember || isArray())
-            output += spacing + access + ".encode(_pg_data, &_pg_byteindex);\n";
+            output += spacing + access + ".encode(pg_data, &pg_byteindex);\n";
         else
-            output += spacing + access + "->encode(_pg_data, &_pg_byteindex);\n";
+            output += spacing + access + "->encode(pg_data, &pg_byteindex);\n";
     }
 
     // Close the depends on block
@@ -325,16 +325,16 @@ std::string ProtocolStructure::getDecodeString(int* bitcount, bool isStructureMe
 
     if(support.language == ProtocolSupport::c_language)
     {
-        output += spacing + "if(decode" + typeName + "(_pg_data, &_pg_byteindex, " + access + ") == 0)\n";
+        output += spacing + "if(decode" + typeName + "(pg_data, &pg_byteindex, " + access + ") == 0)\n";
         output += spacing + TAB_IN + "return 0;\n";
     }
     else
     {
         // Note that if we are an array the dereferencing is done by the array operator
         if(isStructureMember || isArray())
-            output += spacing + "if(" + access + ".decode(_pg_data, &_pg_byteindex) == false)\n";
+            output += spacing + "if(" + access + ".decode(pg_data, &pg_byteindex) == false)\n";
         else
-            output += spacing + "if(" + access + "->decode(_pg_data, &_pg_byteindex) == false)\n";
+            output += spacing + "if(" + access + "->decode(pg_data, &pg_byteindex) == false)\n";
 
         output += spacing + TAB_IN + "return false;\n";
     }
@@ -366,12 +366,12 @@ std::string ProtocolStructure::getVerifyString(void) const
     // Do not call getDecodeArrayIterationCode() because we explicity don't handle variable length arrays here
     if(isArray())
     {
-        output += spacing + "for(_pg_i = 0; _pg_i < " + array + "; _pg_i++)\n";
+        output += spacing + "for(pg_i = 0; pg_i < " + array + "; pg_i++)\n";
         spacing += TAB_IN;
 
         if(is2dArray())
         {
-            output += spacing + "for(_pg_j = 0; _pg_j < " + array2d + "; _pg_j++)\n";
+            output += spacing + "for(pg_j = 0; pg_j < " + array2d + "; pg_j++)\n";
             spacing += TAB_IN;
         }
     }
@@ -379,12 +379,12 @@ std::string ProtocolStructure::getVerifyString(void) const
     if(support.language == ProtocolSupport::c_language)
     {
         output += spacing + "if(verify" + typeName + "(" + getDecodeFieldAccess(true) + ") == 0)\n";
-        output += spacing + TAB_IN + "_pg_good = 0;\n";
+        output += spacing + TAB_IN + "pg_good = 0;\n";
     }
     else
     {
         output += spacing + "if(" + getDecodeFieldAccess(true) + ".verify() == false)\n";
-        output += spacing + TAB_IN + "_pg_good = false;\n";
+        output += spacing + TAB_IN + "pg_good = false;\n";
     }
 
     return output;
@@ -411,12 +411,12 @@ std::string ProtocolStructure::getSetInitialValueString(bool isStructureMember) 
     // Do not call getDecodeArrayIterationCode() because we explicity don't handle variable length arrays here
     if(isArray())
     {
-        output += spacing + "for(_pg_i = 0; _pg_i < " + array + "; _pg_i++)\n";
+        output += spacing + "for(pg_i = 0; pg_i < " + array + "; pg_i++)\n";
         spacing += TAB_IN;
 
         if(is2dArray())
         {
-            output += spacing + "for(_pg_j = 0; _pg_j < " + array2d + "; _pg_j++)\n";
+            output += spacing + "for(pg_j = 0; pg_j < " + array2d + "; pg_j++)\n";
             spacing += TAB_IN;
         }
     }
@@ -532,28 +532,28 @@ std::string ProtocolStructure::getComparisonString(void) const
     if(support.language == ProtocolSupport::c_language)
     {
         // The dereference of the array gets us back to the object, but we need the pointer
-        access1 = "&_pg_user1->" + name;
-        access2 = "&_pg_user2->" + name;
+        access1 = "&pg_user1->" + name;
+        access2 = "&pg_user2->" + name;
     }
     else
     {
         access1 = name;
-        access2 = "&_pg_user->" + name;
+        access2 = "&pg_user->" + name;
     }
 
     if(isArray())
     {
-        output += spacing + "for(_pg_i = 0; _pg_i < " + array + "; _pg_i++)\n";
+        output += spacing + "for(pg_i = 0; pg_i < " + array + "; pg_i++)\n";
         spacing += TAB_IN;
 
-        access1 += "[_pg_i]";
-        access2 += "[_pg_i]";
+        access1 += "[pg_i]";
+        access2 += "[pg_i]";
 
         if(is2dArray())
         {
-            access1 += "[_pg_j]";
-            access2 += "[_pg_j]";
-            output += spacing + "for(_pg_j = 0; _pg_j < " + array2d + "; _pg_j++)\n";
+            access1 += "[pg_j]";
+            access2 += "[pg_j]";
+            output += spacing + "for(pg_j = 0; pg_j < " + array2d + "; pg_j++)\n";
             spacing += TAB_IN;
 
         }// if 2D array of structures
@@ -561,15 +561,15 @@ std::string ProtocolStructure::getComparisonString(void) const
     }// if array of structures
 
     if(support.language == ProtocolSupport::c_language)
-        output += spacing + "_pg_report += compare" + typeName + "(_pg_prename + \":" + name + "\"";
+        output += spacing + "pg_report += compare" + typeName + "(pg_prename + \":" + name + "\"";
     else
-        output += spacing + "_pg_report += " + access1 + ".compare(_pg_prename + \":" + name + "\"";
+        output += spacing + "pg_report += " + access1 + ".compare(pg_prename + \":" + name + "\"";
 
     if(isArray())
-        output += " + \"[\" + std::to_string(_pg_i) + \"]\"";
+        output += " + \"[\" + std::to_string(pg_i) + \"]\"";
 
     if(is2dArray())
-        output += " + \"[\" + std::to_string(_pg_j) + \"]\"";
+        output += " + \"[\" + std::to_string(pg_j) + \"]\"";
 
     if(support.language == ProtocolSupport::c_language)
         output += ", " + access1 + ", " + access2 + ");\n";
@@ -607,15 +607,15 @@ std::string ProtocolStructure::getTextPrintString(void) const
     }
 
     if(support.language == ProtocolSupport::c_language)
-        output += spacing + "_pg_report += textPrint" + typeName + "(_pg_prename + \":" + name + "\"";
+        output += spacing + "pg_report += textPrint" + typeName + "(pg_prename + \":" + name + "\"";
     else
-        output += spacing + "_pg_report += " + getEncodeFieldAccess(true) + ".textPrint(_pg_prename + \":" + name + "\"";
+        output += spacing + "pg_report += " + getEncodeFieldAccess(true) + ".textPrint(pg_prename + \":" + name + "\"";
 
     if(isArray())
-        output += " + \"[\" + std::to_string(_pg_i) + \"]\"";
+        output += " + \"[\" + std::to_string(pg_i) + \"]\"";
 
     if(is2dArray())
-        output += " + \"[\" + std::to_string(_pg_j) + \"]\"";
+        output += " + \"[\" + std::to_string(pg_j) + \"]\"";
 
     if(support.language == ProtocolSupport::c_language)
         output += ", " + getEncodeFieldAccess(true);
@@ -653,17 +653,17 @@ std::string ProtocolStructure::getTextReadString(void) const
     }
 
     if(support.language == ProtocolSupport::c_language)
-        output += spacing + "_pg_fieldcount += textRead" + typeName + "(_pg_prename + \":" + name + "\"";
+        output += spacing + "pg_fieldcount += textRead" + typeName + "(pg_prename + \":" + name + "\"";
     else
-        output += spacing + "_pg_fieldcount += " + getEncodeFieldAccess(true) + ".textRead(_pg_prename + \":" + name + "\"";
+        output += spacing + "pg_fieldcount += " + getEncodeFieldAccess(true) + ".textRead(pg_prename + \":" + name + "\"";
 
     if(isArray())
-        output += " + \"[\" + std::to_string(_pg_i) + \"]\"";
+        output += " + \"[\" + std::to_string(pg_i) + \"]\"";
 
     if(is2dArray())
-        output += " + \"[\" + std::to_string(_pg_j) + \"]\"";
+        output += " + \"[\" + std::to_string(pg_j) + \"]\"";
 
-    output += ", _pg_source";
+    output += ", pg_source";
 
     if(support.language == ProtocolSupport::c_language)
         output += ", " + getEncodeFieldAccess(true);
@@ -697,19 +697,19 @@ std::string ProtocolStructure::getMapEncodeString(void) const
     if(isArray())
     {
         spacing += TAB_IN;
-        key += " + \"[\" + QString::number(_pg_i) + \"]\"";
+        key += " + \"[\" + QString::number(pg_i) + \"]\"";
 
         if(is2dArray())
         {
             spacing += TAB_IN;
-            key += " + \"[\" + QString::number(_pg_j) + \"]\"";
+            key += " + \"[\" + QString::number(pg_j) + \"]\"";
         }
     }
 
     if(support.language == ProtocolSupport::c_language)
-        output += spacing + "mapEncode" + typeName + "(_pg_prename + " + key + ", _pg_map, " + getEncodeFieldAccess(true);
+        output += spacing + "mapEncode" + typeName + "(pg_prename + " + key + ", pg_map, " + getEncodeFieldAccess(true);
     else
-        output += spacing + getEncodeFieldAccess(true) + ".mapEncode(_pg_prename + " + key + ", _pg_map";
+        output += spacing + getEncodeFieldAccess(true) + ".mapEncode(pg_prename + " + key + ", pg_map";
 
     output += ");\n";
 
@@ -740,19 +740,19 @@ std::string ProtocolStructure::getMapDecodeString(void) const
     if(isArray())
     {
         spacing += TAB_IN;
-        key += " + \"[\" + QString::number(_pg_i) + \"]\"";
+        key += " + \"[\" + QString::number(pg_i) + \"]\"";
 
         if(is2dArray())
         {
             spacing += TAB_IN;
-            key += " + \"[\" + QString::number(_pg_j) + \"]\"";
+            key += " + \"[\" + QString::number(pg_j) + \"]\"";
         }
     }
 
     if(support.language == ProtocolSupport::c_language)
-        output += spacing + "mapDecode" + typeName + "(_pg_prename + " + key + ", _pg_map, " + getDecodeFieldAccess(true);
+        output += spacing + "mapDecode" + typeName + "(pg_prename + " + key + ", pg_map, " + getDecodeFieldAccess(true);
     else
-        output += spacing + getDecodeFieldAccess(true) + ".mapDecode(_pg_prename + " + key + ", _pg_map";
+        output += spacing + getDecodeFieldAccess(true) + ".mapDecode(pg_prename + " + key + ", pg_map";
 
     output += ");\n";
 
@@ -1620,7 +1620,7 @@ std::string ProtocolStructure::getEncodeFunctionSignature(bool insource) const
         std::string pg;
 
         if(insource)
-            pg = "_pg_";
+            pg = "pg_";
 
         if(getNumberOfEncodeParameters() > 0)
         {
@@ -1639,14 +1639,14 @@ std::string ProtocolStructure::getEncodeFunctionSignature(bool insource) const
         if(getNumberOfEncodeParameters() > 0)
         {
             if(insource)
-                output = "void " + typeName + "::encode(uint8_t* _pg_data, int* _pg_bytecount) const";
+                output = "void " + typeName + "::encode(uint8_t* pg_data, int* pg_bytecount) const";
             else
                 output = "void encode(uint8_t* data, int* bytecount) const";
         }
         else
         {
             if(insource)
-                output = "void " + typeName + "::encode(uint8_t* _pg_data, int* _pg_bytecount)";
+                output = "void " + typeName + "::encode(uint8_t* pg_data, int* pg_bytecount)";
             else
                 output = "static void encode(uint8_t* data, int* bytecount)";
         }
@@ -1725,35 +1725,37 @@ std::string ProtocolStructure::getEncodeFunctionBody(bool includeChildren) const
     output += "/*!\n";
     output += " * \\brief Encode a " + typeName + " into a byte array\n";
     output += " *\n";
-    output += ProtocolParser::outputLongComment(" * ", comment) + "\n";
-    output += " * \\param _pg_data points to the byte array to add encoded data to\n";
-    output += " * \\param _pg_bytecount points to the starting location in the byte array, and will be incremented by the number of encoded bytes.\n";
+    if(!comment.empty())
+        output += ProtocolParser::outputLongComment(" * ", comment) + "\n";
+    output += " * \\param pg_data points to the byte array to add encoded data to\n";
+    output += " * \\param pg_bytecount points to the starting location in the byte array, and will be incremented by the number of encoded bytes.\n";
     if((support.language == ProtocolSupport::c_language) && (getNumberOfEncodeParameters() > 0))
-        output += " * \\param _pg_user is the data to encode in the byte array\n";
+        output += " * \\param pg_user is the data to encode in the byte array\n";
     output += " */\n";
 
     output += getEncodeFunctionSignature(true) + "\n";
     output += "{\n";
 
-    output += TAB_IN + "int _pg_byteindex = *_pg_bytecount;\n";
+    output += TAB_IN + "// Initial position in the byte array\n";
+    output += TAB_IN + "int pg_byteindex = (*pg_bytecount);\n";
 
     if(usestempencodebitfields)
-        output += TAB_IN + "unsigned int _pg_tempbitfield = 0;\n";
+        output += TAB_IN + "unsigned int pg_tempbitfield = 0;\n";
 
     if(usestempencodelongbitfields)
-        output += TAB_IN + "uint64_t _pg_templongbitfield = 0;\n";
+        output += TAB_IN + "uint64_t pg_templongbitfield = 0;\n";
 
     if(numbitfieldgroupbytes > 0)
     {
-        output += TAB_IN + "int _pg_bitfieldindex = 0;\n";
-        output += TAB_IN + "uint8_t _pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
+        output += TAB_IN + "int pg_bitfieldindex = 0;\n";
+        output += TAB_IN + "uint8_t pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
     }
 
     if(needsEncodeIterator)
-        output += TAB_IN + "unsigned _pg_i = 0;\n";
+        output += TAB_IN + "unsigned pg_i = 0;\n";
 
     if(needs2ndEncodeIterator)
-        output += TAB_IN + "unsigned _pg_j = 0;\n";
+        output += TAB_IN + "unsigned pg_j = 0;\n";
 
     int bitcount = 0;
     for(std::size_t i = 0; i < encodables.size(); i++)
@@ -1763,7 +1765,8 @@ std::string ProtocolStructure::getEncodeFunctionBody(bool includeChildren) const
     }
 
     ProtocolFile::makeLineSeparator(output);
-    output += TAB_IN + "*_pg_bytecount = _pg_byteindex;\n";
+    output += TAB_IN + "// caller needs to see the number of bytes used\n";
+    output += TAB_IN + "*pg_bytecount = pg_byteindex;\n";
     output += "\n";
 
     if(support.language == ProtocolSupport::c_language)
@@ -1790,7 +1793,7 @@ std::string ProtocolStructure::getDecodeFunctionSignature(bool insource) const
         std::string pg;
 
         if(insource)
-            pg = "_pg_";
+            pg = "pg_";
 
         if(getNumberOfDecodeParameters() > 0)
         {
@@ -1806,7 +1809,7 @@ std::string ProtocolStructure::getDecodeFunctionSignature(bool insource) const
         // For C++ these functions are within the class namespace and they
         // reference their own members.
         if(insource)
-            output = "bool " + typeName + "::decode(const uint8_t* _pg_data, int* _pg_bytecount)";
+            output = "bool " + typeName + "::decode(const uint8_t* pg_data, int* pg_bytecount)";
         else
             output = "bool decode(const uint8_t* data, int* bytecount)";
     }
@@ -1881,36 +1884,38 @@ std::string ProtocolStructure::getDecodeFunctionBody(bool includeChildren) const
     output += "/*!\n";
     output += " * \\brief Decode a " + typeName + " from a byte array\n";
     output += " *\n";
-    output += ProtocolParser::outputLongComment(" * ", comment) + "\n";
-    output += " * \\param _pg_data points to the byte array to decoded data from\n";
-    output += " * \\param _pg_bytecount points to the starting location in the byte array, and will be incremented by the number of bytes decoded\n";
+    if(!comment.empty())
+        output += ProtocolParser::outputLongComment(" * ", comment) + "\n";
+    output += " * \\param pg_data points to the byte array to decoded data from\n";
+    output += " * \\param pg_bytecount points to the starting location in the byte array, and will be incremented by the number of bytes decoded\n";
     if((support.language == ProtocolSupport::c_language) && (getNumberOfDecodeParameters() > 0))
-        output += " * \\param _pg_user is the data to decode from the byte array\n";
+        output += " * \\param pg_user is the data to decode from the byte array\n";
 
     output += " * \\return " + getReturnCode(true) + " if the data are decoded, else " + getReturnCode(false) + ".\n";
     output += " */\n";
     output += getDecodeFunctionSignature(true) + "\n";
     output += "{\n";
 
-    output += TAB_IN + "int _pg_byteindex = *_pg_bytecount;\n";
+    output += TAB_IN + "// Initial position in the byte array\n";
+    output += TAB_IN + "int pg_byteindex = (*pg_bytecount);\n";
 
     if(usestempdecodebitfields)
-        output += TAB_IN + "unsigned int _pg_tempbitfield = 0;\n";
+        output += TAB_IN + "unsigned int pg_tempbitfield = 0;\n";
 
     if(usestempdecodelongbitfields)
-        output += TAB_IN + "uint64_t _pg_templongbitfield = 0;\n";
+        output += TAB_IN + "uint64_t pg_templongbitfield = 0;\n";
 
     if(numbitfieldgroupbytes > 0)
     {
-        output += TAB_IN + "int _pg_bitfieldindex = 0;\n";
-        output += TAB_IN + "uint8_t _pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
+        output += TAB_IN + "int pg_bitfieldindex = 0;\n";
+        output += TAB_IN + "uint8_t pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
     }
 
     if(needsDecodeIterator)
-        output += TAB_IN + "unsigned _pg_i = 0;\n";
+        output += TAB_IN + "unsigned pg_i = 0;\n";
 
     if(needs2ndDecodeIterator)
-        output += TAB_IN + "unsigned _pg_j = 0;\n";
+        output += TAB_IN + "unsigned pg_j = 0;\n";
 
     int bitcount = 0;
     for(std::size_t i = 0; i < encodables.size(); i++)
@@ -1920,7 +1925,8 @@ std::string ProtocolStructure::getDecodeFunctionBody(bool includeChildren) const
     }
 
     ProtocolFile::makeLineSeparator(output);
-    output += TAB_IN + "*_pg_bytecount = _pg_byteindex;\n\n";
+    output += TAB_IN + "// caller needs to see the number of bytes used\n";
+    output += TAB_IN + "(*pg_bytecount) = pg_byteindex;\n\n";
     output += TAB_IN + "return " + getReturnCode(true) + ";\n";
     output += "\n";
 
@@ -1949,7 +1955,7 @@ std::string ProtocolStructure::getSetToInitialValueFunctionSignature(bool insour
         if(getNumberInMemory() > 0)
         {
             if(insource)
-                output = "void init" + typeName + "(" + structName + "* _pg_user)";
+                output = "void init" + typeName + "(" + structName + "* pg_user)";
             else
                 output = "void init" + typeName + "(" + structName + "* user)";
         }
@@ -1986,7 +1992,7 @@ std::string ProtocolStructure::getSecondSetToInitialValueFunctionSignature(bool 
     {
         // For C++ this function is the constructor
         if(insource)
-            output = typeName + "::" + typeName + "(const " + redefines->typeName + "& _pg_user)";
+            output = typeName + "::" + typeName + "(const " + redefines->typeName + "& pg_user)";
         else
             output = typeName + "(const " + redefines->typeName + "& user)";
     }
@@ -2104,16 +2110,16 @@ std::string ProtocolStructure::getSetToInitialValueFunctionBody(bool includeChil
         output += " *\n";
         output += " * Set a " + typeName + " to initial values. Not all fields are set,\n";
         output += " * only those which the protocol specifies.\n";
-        output += " * \\param _pg_user is the structure whose data are set to initial values\n";
+        output += " * \\param pg_user is the structure whose data are set to initial values\n";
         output += " */\n";
         output += getSetToInitialValueFunctionSignature(true) + "\n";
         output += "{\n";
 
         if(needsInitIterator)
-            output += TAB_IN + "int _pg_i = 0;\n";
+            output += TAB_IN + "int pg_i = 0;\n";
 
         if(needs2ndInitIterator)
-            output += TAB_IN + "int _pg_j = 0;\n";
+            output += TAB_IN + "int pg_j = 0;\n";
 
         for(std::size_t i = 0; i < encodables.size(); i++)
         {
@@ -2191,7 +2197,7 @@ std::string ProtocolStructure::getSecondSetToInitialValueFunctionBody(bool inclu
         std::string initializerlist;
 
         // If we are redefining a different class the initializer list is simpler
-        initializerlist += TAB_IN + redefines->typeName + "(_pg_user)\n";
+        initializerlist += TAB_IN + redefines->typeName + "(pg_user)\n";
 
         // Get rid of the comma on the last member of the initializer list
         if(endsWith(initializerlist, ",\n"))
@@ -2226,7 +2232,7 @@ std::string ProtocolStructure::getVerifyFunctionSignature(bool insource) const
     if(support.language == ProtocolSupport::c_language)
     {
         if(insource)
-            return "int verify" + typeName + "(" + structName + "* _pg_user)";
+            return "int verify" + typeName + "(" + structName + "* pg_user)";
         else
             return "int verify" + typeName + "(" + structName + "* user)";
     }
@@ -2322,12 +2328,12 @@ std::string ProtocolStructure::getVerifyFunctionBody(bool includeChildren) const
 
     if(support.language == ProtocolSupport::c_language)
     {
-        output += " * \\param _pg_user is the structure whose data are verified\n";
+        output += " * \\param pg_user is the structure whose data are verified\n";
         output += " * \\return 1 if all verifiable data where valid, else 0 if data had to be corrected\n";
         output += " */\n";
         output += getVerifyFunctionSignature(true) + "\n";
         output += "{\n";
-        output += TAB_IN + "int _pg_good = 1;\n";
+        output += TAB_IN + "int pg_good = 1;\n";
     }
     else
     {
@@ -2335,14 +2341,14 @@ std::string ProtocolStructure::getVerifyFunctionBody(bool includeChildren) const
         output += " */\n";
         output += getVerifyFunctionSignature(true) + "\n";
         output += "{\n";
-        output += TAB_IN + "bool _pg_good = true;\n";
+        output += TAB_IN + "bool pg_good = true;\n";
     }
 
     if(needsVerifyIterator)
-        output += TAB_IN + "unsigned _pg_i = 0;\n";
+        output += TAB_IN + "unsigned pg_i = 0;\n";
 
     if(needs2ndVerifyIterator)
-        output += TAB_IN + "unsigned _pg_j = 0;\n";
+        output += TAB_IN + "unsigned pg_j = 0;\n";
 
     for(std::size_t i = 0; i < encodables.size(); i++)
     {
@@ -2351,7 +2357,7 @@ std::string ProtocolStructure::getVerifyFunctionBody(bool includeChildren) const
     }
 
     ProtocolFile::makeLineSeparator(output);
-    output += TAB_IN + "return _pg_good;\n";
+    output += TAB_IN + "return pg_good;\n";
     output += "\n";
     if(support.language == ProtocolSupport::c_language)
         output += "}// verify" + typeName + "\n";
@@ -2373,14 +2379,14 @@ std::string ProtocolStructure::getComparisonFunctionSignature(bool insource) con
     if(support.language == ProtocolSupport::c_language)
     {
         if(insource)
-            return "std::string compare" + typeName + "(const std::string& _pg_prename, const " + structName + "* _pg_user1, const " + structName + "* _pg_user2)";
+            return "std::string compare" + typeName + "(const std::string& pg_prename, const " + structName + "* pg_user1, const " + structName + "* pg_user2)";
         else
             return "std::string compare" + typeName + "(const std::string& prename, const " + structName + "* user1, const " + structName + "* user2)";
     }
     else
     {
         if(insource)
-            return "std::string " + typeName + "::compare(const std::string& _pg_prename, const " + structName + "* _pg_user) const";
+            return "std::string " + typeName + "::compare(const std::string& pg_prename, const " + structName + "* pg_user) const";
         else
             return "std::string compare(const std::string& prename, const " + structName + "* user) const";
     }
@@ -2464,28 +2470,28 @@ std::string ProtocolStructure::getComparisonFunctionBody(bool includeChildren) c
     if(support.language == ProtocolSupport::c_language)
     {
         output += " * Compare two " + typeName + " and generate a report of any differences.\n";
-        output += " * \\param _pg_prename is prepended to the name of the data field in the comparison report\n";
-        output += " * \\param _pg_user1 is the first data to compare\n";
-        output += " * \\param _pg_user1 is the second data to compare\n";
-        output += " * \\return a string describing any differences between _pg_user1 and _pg_user2. The string will be empty if there are no differences\n";
+        output += " * \\param pg_prename is prepended to the name of the data field in the comparison report\n";
+        output += " * \\param pg_user1 is the first data to compare\n";
+        output += " * \\param pg_user1 is the second data to compare\n";
+        output += " * \\return a string describing any differences between pg_user1 and pg_user2. The string will be empty if there are no differences\n";
     }
     else
     {
         output += " * Compare this " + typeName + " with another " + typeName + " and generate a report of any differences.\n";
-        output += " * \\param _pg_prename is prepended to the name of the data field in the comparison report\n";
-        output += " * \\param _pg_user is the data to compare\n";
-        output += " * \\return a string describing any differences between this " + typeName + " and `_pg_user`. The string will be empty if there are no differences\n";
+        output += " * \\param pg_prename is prepended to the name of the data field in the comparison report\n";
+        output += " * \\param pg_user is the data to compare\n";
+        output += " * \\return a string describing any differences between this " + typeName + " and `pg_user`. The string will be empty if there are no differences\n";
     }
     output += " */\n";
     output += getComparisonFunctionSignature(true) + "\n";
     output += "{\n";
-    output += TAB_IN + "std::string _pg_report;\n";
+    output += TAB_IN + "std::string pg_report;\n";
 
     if(needsDecodeIterator)
-        output += TAB_IN + "unsigned _pg_i = 0;\n";
+        output += TAB_IN + "unsigned pg_i = 0;\n";
 
     if(needs2ndDecodeIterator)
-        output += TAB_IN + "unsigned _pg_j = 0;\n";
+        output += TAB_IN + "unsigned pg_j = 0;\n";
 
     for(std::size_t i = 0; i < encodables.size(); i++)
     {
@@ -2494,7 +2500,7 @@ std::string ProtocolStructure::getComparisonFunctionBody(bool includeChildren) c
     }
 
     ProtocolFile::makeLineSeparator(output);
-    output += TAB_IN + "return _pg_report;\n";
+    output += TAB_IN + "return pg_report;\n";
     output += "\n";
     if(support.language == ProtocolSupport::c_language)
         output += "}// compare" + typeName + "\n";
@@ -2516,14 +2522,14 @@ std::string ProtocolStructure::getTextPrintFunctionSignature(bool insource) cons
     if(support.language == ProtocolSupport::c_language)
     {
         if(insource)
-            return "std::string textPrint" + typeName + "(const std::string& _pg_prename, const " + structName + "* _pg_user)";
+            return "std::string textPrint" + typeName + "(const std::string& pg_prename, const " + structName + "* pg_user)";
         else
             return "std::string textPrint" + typeName + "(const std::string& prename, const " + structName + "* user)";
     }
     else
     {
         if(insource)
-            return "std::string " + typeName + "::textPrint(const std::string& _pg_prename) const";
+            return "std::string " + typeName + "::textPrint(const std::string& pg_prename) const";
         else
             return "std::string textPrint(const std::string& prename) const";
     }
@@ -2603,20 +2609,20 @@ std::string ProtocolStructure::getTextPrintFunctionBody(bool includeChildren) co
     // My textPrint function
     output += "/*!\n";
     output += " * Generate a string that describes the contents of a " + typeName + "\n";
-    output += " * \\param _pg_prename is prepended to the name of the data field in the report\n";
+    output += " * \\param pg_prename is prepended to the name of the data field in the report\n";
     if(support.language == ProtocolSupport::c_language)
-        output += " * \\param _pg_user is the structure to report\n";
+        output += " * \\param pg_user is the structure to report\n";
     output += " * \\return a string containing a report of the contents of user\n";
     output += " */\n";
     output += getTextPrintFunctionSignature(true) + "\n";
     output += "{\n";
-    output += TAB_IN + "std::string _pg_report;\n";
+    output += TAB_IN + "std::string pg_report;\n";
 
     if(needsDecodeIterator)
-        output += TAB_IN + "unsigned _pg_i = 0;\n";
+        output += TAB_IN + "unsigned pg_i = 0;\n";
 
     if(needs2ndDecodeIterator)
-        output += TAB_IN + "unsigned _pg_j = 0;\n";
+        output += TAB_IN + "unsigned pg_j = 0;\n";
 
     for(std::size_t i = 0; i < encodables.size(); i++)
     {
@@ -2625,7 +2631,7 @@ std::string ProtocolStructure::getTextPrintFunctionBody(bool includeChildren) co
     }
 
     ProtocolFile::makeLineSeparator(output);
-    output += TAB_IN + "return _pg_report;\n";
+    output += TAB_IN + "return pg_report;\n";
     output += "\n";
     if(support.language == ProtocolSupport::c_language)
         output += "}// textPrint" + typeName + "\n";
@@ -2647,14 +2653,14 @@ std::string ProtocolStructure::getTextReadFunctionSignature(bool insource) const
     if(support.language == ProtocolSupport::c_language)
     {
         if(insource)
-            return "int textRead" + typeName + "(const std::string& _pg_prename, const std::string& _pg_source, " + structName + "* _pg_user)";
+            return "int textRead" + typeName + "(const std::string& pg_prename, const std::string& pg_source, " + structName + "* pg_user)";
         else
             return "int textRead" + typeName + "(const std::string& prename, const std::string& source, " + structName + "* user)";
     }
     else
     {
         if(insource)
-            return "int " + typeName + "::textRead(const std::string& _pg_prename, const std::string& _pg_source)";
+            return "int " + typeName + "::textRead(const std::string& pg_prename, const std::string& pg_source)";
         else
             return "int textRead(const std::string& prename, const std::string& source)";
     }
@@ -2736,22 +2742,22 @@ std::string ProtocolStructure::getTextReadFunctionBody(bool includeChildren) con
     // My textRead function
     output += "/*!\n";
     output += " * Read the contents of a " + typeName + " structure from text\n";
-    output += " * \\param _pg_prename is prepended to the name of the data field to form the text key\n";
-    output += " * \\param _pg_source is text to search to find the data field keys\n";
+    output += " * \\param pg_prename is prepended to the name of the data field to form the text key\n";
+    output += " * \\param pg_source is text to search to find the data field keys\n";
     if(support.language == ProtocolSupport::c_language)
-        output += " * \\param _pg_user receives any data read from the text source\n";
+        output += " * \\param pg_user receives any data read from the text source\n";
     output += " * \\return The number of fields that were read from the text source\n";
     output += " */\n";
     output += getTextReadFunctionSignature(true) + "\n";
     output += "{\n";
-    output += TAB_IN + "std::string _pg_text;\n";
-    output += TAB_IN + "int _pg_fieldcount = 0;\n";
+    output += TAB_IN + "std::string pg_text;\n";
+    output += TAB_IN + "int pg_fieldcount = 0;\n";
 
     if(needsDecodeIterator)
-        output += TAB_IN + "unsigned _pg_i = 0;\n";
+        output += TAB_IN + "unsigned pg_i = 0;\n";
 
     if(needs2ndDecodeIterator)
-        output += TAB_IN + "unsigned _pg_j = 0;\n";
+        output += TAB_IN + "unsigned pg_j = 0;\n";
 
     for(std::size_t i = 0; i < encodables.size(); i++)
     {
@@ -2760,7 +2766,7 @@ std::string ProtocolStructure::getTextReadFunctionBody(bool includeChildren) con
     }
 
     ProtocolFile::makeLineSeparator(output);
-    output += TAB_IN + "return _pg_fieldcount;\n";
+    output += TAB_IN + "return pg_fieldcount;\n";
     output += "\n";
     if(support.language == ProtocolSupport::c_language)
         output += "}// textRead" + typeName + "\n";
@@ -2782,14 +2788,14 @@ std::string ProtocolStructure::getMapEncodeFunctionSignature(bool insource) cons
     if(support.language == ProtocolSupport::c_language)
     {
         if(insource)
-            return "void mapEncode" + typeName + "(const QString& _pg_prename, QVariantMap& _pg_map, const " + structName + "* _pg_user)";
+            return "void mapEncode" + typeName + "(const QString& pg_prename, QVariantMap& pg_map, const " + structName + "* pg_user)";
         else
             return "void mapEncode" + typeName + "(const QString& prename, QVariantMap& map, const " + structName + "* user)";
     }
     else
     {
         if(insource)
-            return "void " + typeName + "::mapEncode(const QString& _pg_prename, QVariantMap& _pg_map) const";
+            return "void " + typeName + "::mapEncode(const QString& pg_prename, QVariantMap& pg_map) const";
         else
             return "void mapEncode(const QString& prename, QVariantMap& map) const";
     }
@@ -2870,20 +2876,20 @@ std::string ProtocolStructure::getMapEncodeFunctionBody(bool includeChildren) co
     // My mapEncode function
     output += "/*!\n";
     output += " * Encode the contents of a " + typeName + " to a Key:Value string map\n";
-    output += " * \\param _pg_prename is prepended to the key fields in the map\n";
-    output += " * \\param _pg_map is a reference to the map\n";
+    output += " * \\param pg_prename is prepended to the key fields in the map\n";
+    output += " * \\param pg_map is a reference to the map\n";
     if(support.language == ProtocolSupport::c_language)
-        output += " * \\param _pg_user is the structure to encode\n";
+        output += " * \\param pg_user is the structure to encode\n";
     output += " */\n";
     output += getMapEncodeFunctionSignature(true) + "\n";
     output += "{\n";
     output += TAB_IN + "QString key;\n";
 
     if(needsDecodeIterator)
-        output += TAB_IN + "unsigned _pg_i = 0;\n";
+        output += TAB_IN + "unsigned pg_i = 0;\n";
 
     if(needs2ndDecodeIterator)
-        output += TAB_IN + "unsigned _pg_j = 0;\n";
+        output += TAB_IN + "unsigned pg_j = 0;\n";
 
     for(std::size_t i = 0; i < encodables.size(); i++)
     {
@@ -2913,14 +2919,14 @@ std::string ProtocolStructure::getMapDecodeFunctionSignature(bool insource) cons
     if(support.language == ProtocolSupport::c_language)
     {
         if(insource)
-            return "void mapDecode" + typeName + "(const QString& _pg_prename, const QVariantMap& _pg_map, " + structName + "* _pg_user)";
+            return "void mapDecode" + typeName + "(const QString& pg_prename, const QVariantMap& pg_map, " + structName + "* pg_user)";
         else
             return "void mapDecode" + typeName + "(const QString& prename, const QVariantMap& map, " + structName + "* user)";
     }
     else
     {
         if(insource)
-            return "void " + typeName + "::mapDecode(const QString& _pg_prename, const QVariantMap& _pg_map)";
+            return "void " + typeName + "::mapDecode(const QString& pg_prename, const QVariantMap& pg_map)";
         else
             return "void mapDecode(const QString& prename, const QVariantMap& map)";
     }
@@ -3014,10 +3020,10 @@ std::string ProtocolStructure::getMapDecodeFunctionBody(bool includeChildren) co
     // My mapDecode function
     output += "/*!\n";
     output += " * Decode the contents of a " + typeName + " from a Key:Value string map\n";
-    output += " * \\param _pg_prename is prepended to the key fields in the map\n";
-    output += " * \\param _pg_map is a reference to the map\n";
+    output += " * \\param pg_prename is prepended to the key fields in the map\n";
+    output += " * \\param pg_map is a reference to the map\n";
     if(support.language == ProtocolSupport::c_language)
-        output += " * \\param _pg_user is the structure to decode\n";
+        output += " * \\param pg_user is the structure to decode\n";
     output += " */\n";
     output += getMapDecodeFunctionSignature(true) + "\n";
     output += "{\n";
@@ -3028,10 +3034,10 @@ std::string ProtocolStructure::getMapDecodeFunctionBody(bool includeChildren) co
         output += TAB_IN + "bool ok = false;\n";
 
     if(needsDecodeIterator)
-        output += TAB_IN + "unsigned _pg_i = 0;\n";
+        output += TAB_IN + "unsigned pg_i = 0;\n";
 
     if(needs2ndDecodeIterator)
-        output += TAB_IN + "unsigned _pg_j = 0;\n";
+        output += TAB_IN + "unsigned pg_j = 0;\n";
 
     for(std::size_t i = 0; i < encodables.size(); i++)
     {

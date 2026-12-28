@@ -2660,7 +2660,7 @@ std::string ProtocolField::getVerifyString(void) const
     if(inMemoryType.isStruct)
     {
         if(support.language == ProtocolSupport::c_language)
-            access = "&_pg_user->" + name;
+            access = "&pg_user->" + name;
         else
             access = name;  // in this case, name is already pointer, so we don't need "&"
 
@@ -2669,14 +2669,14 @@ std::string ProtocolField::getVerifyString(void) const
             arrayspacing += TAB_IN;
 
             if(support.language == ProtocolSupport::c_language)
-                access = "&_pg_user->" + name + "[_pg_i]";
+                access = "&pg_user->" + name + "[pg_i]";
             else
-                access = name + "[_pg_i]";
+                access = name + "[pg_i]";
 
             // Handle 2D array
             if(is2dArray())
             {
-                access += "[_pg_j]";
+                access += "[pg_j]";
                 arrayspacing += TAB_IN;
             }
         }
@@ -2685,12 +2685,12 @@ std::string ProtocolField::getVerifyString(void) const
         if(support.language == ProtocolSupport::c_language)
         {
             output += spacing + arrayspacing + "if(!verify" + typeName + "(" + access + "))\n";
-            output += spacing + arrayspacing + TAB_IN + "_pg_good = 0;\n";
+            output += spacing + arrayspacing + TAB_IN + "pg_good = 0;\n";
         }
         else
         {
             output += spacing + arrayspacing + "if(!" + access + ".verify())\n";
-            output += spacing + arrayspacing + TAB_IN + "_pg_good = false;\n";
+            output += spacing + arrayspacing + TAB_IN + "pg_good = false;\n";
         }
 
     }// if struct being verified
@@ -2701,7 +2701,7 @@ std::string ProtocolField::getVerifyString(void) const
             failedvalue = "0";
 
         if(support.language == ProtocolSupport::c_language)
-            access = "_pg_user->" + name;
+            access = "pg_user->" + name;
         else
             access = name;
 
@@ -2710,14 +2710,14 @@ std::string ProtocolField::getVerifyString(void) const
             arrayspacing += TAB_IN;
 
             if(support.language == ProtocolSupport::c_language)
-                access = "_pg_user->" + name + "[_pg_i]";
+                access = "pg_user->" + name + "[pg_i]";
             else
-                access = name + "[_pg_i]";
+                access = name + "[pg_i]";
 
             // Handle 2D array
             if(is2dArray())
             {
-                access += "[_pg_j]";
+                access += "[pg_j]";
                 arrayspacing += TAB_IN;
             }
         }
@@ -2727,7 +2727,7 @@ std::string ProtocolField::getVerifyString(void) const
             output += spacing + arrayspacing + "if(" + access + " < " + inMemoryType.applyTypeToConstant(verifyMinString) + ")\n";
             output += spacing + arrayspacing + "{\n";
             output += spacing + arrayspacing + TAB_IN + access + " = " + inMemoryType.applyTypeToConstant(verifyMinString) + ";\n";
-            output += spacing + arrayspacing + TAB_IN + "_pg_good = " + failedvalue + ";\n";
+            output += spacing + arrayspacing + TAB_IN + "pg_good = " + failedvalue + ";\n";
             output += spacing + arrayspacing + "}\n";
         }
 
@@ -2740,7 +2740,7 @@ std::string ProtocolField::getVerifyString(void) const
             output += spacing + arrayspacing + choice + access + " > " + inMemoryType.applyTypeToConstant(verifyMaxString) + ")\n";
             output += spacing + arrayspacing + "{\n";
             output += spacing + arrayspacing + TAB_IN + access + " = " + inMemoryType.applyTypeToConstant(verifyMaxString) + ";\n";
-            output += spacing + arrayspacing + TAB_IN + "_pg_good = " + failedvalue + ";\n";
+            output += spacing + arrayspacing + TAB_IN + "pg_good = " + failedvalue + ";\n";
             output += spacing + arrayspacing + "}\n";
         }
 
@@ -2766,11 +2766,11 @@ std::string ProtocolField::getComparisonString(void) const
     if(inMemoryType.isString)
     {
         if(support.language == ProtocolSupport::c_language)
-            output += TAB_IN + "if(std::string(_pg_user1->" + name + ").compare(_pg_user2->" + name + ") != 0)\n";
+            output += TAB_IN + "if(std::string(pg_user1->" + name + ").compare(pg_user2->" + name + ") != 0)\n";
         else
-            output += TAB_IN + "if(std::string(" + name + ").compare(_pg_user->" + name + ") != 0)\n";
+            output += TAB_IN + "if(std::string(" + name + ").compare(pg_user->" + name + ") != 0)\n";
 
-        output += TAB_IN + TAB_IN + "_pg_report += _pg_prename + \":" + name + " strings differ\\n\";\n";
+        output += TAB_IN + TAB_IN + "pg_report += pg_prename + \":" + name + " strings differ\\n\";\n";
     }
     else
     {
@@ -2783,13 +2783,13 @@ std::string ProtocolField::getComparisonString(void) const
         std::string access1, access2;
         if(support.language == ProtocolSupport::c_language)
         {
-            access1 = "_pg_user1->" + name;
-            access2 = "_pg_user2->" + name;
+            access1 = "pg_user1->" + name;
+            access2 = "pg_user2->" + name;
         }
         else
         {
             access1 = name;
-            access2 = "_pg_user->" + name;
+            access2 = "pg_user->" + name;
         }
 
 
@@ -2798,18 +2798,18 @@ std::string ProtocolField::getComparisonString(void) const
             if(!variableArray.empty())
             {
                 if(support.language == ProtocolSupport::c_language)
-                    output += spacing + "if(_pg_user1->" + variableArray + " == _pg_user2->" + variableArray + ")\n";
+                    output += spacing + "if(pg_user1->" + variableArray + " == pg_user2->" + variableArray + ")\n";
                 else
-                    output += spacing + "if(" + variableArray + " == _pg_user->" + variableArray + ")\n";
+                    output += spacing + "if(" + variableArray + " == pg_user->" + variableArray + ")\n";
 
                 output += spacing + "{\n";
                 spacing += TAB_IN;
                 closearraytest = true;
 
                 if(support.language == ProtocolSupport::c_language)
-                    output += spacing + "for(_pg_i = 0; (_pg_i < " + array + ") && (_pg_i < (unsigned)_pg_user1->" + variableArray + "); _pg_i++)\n";
+                    output += spacing + "for(pg_i = 0; (pg_i < " + array + ") && (pg_i < (unsigned)pg_user1->" + variableArray + "); pg_i++)\n";
                 else
-                    output += spacing + "for(_pg_i = 0; (_pg_i < " + array + ") && (_pg_i < (unsigned)" + variableArray + "); _pg_i++)\n";
+                    output += spacing + "for(pg_i = 0; (pg_i < " + array + ") && (pg_i < (unsigned)" + variableArray + "); pg_i++)\n";
 
                 output += spacing + "{\n";
                 spacing += TAB_IN;
@@ -2817,12 +2817,12 @@ std::string ProtocolField::getComparisonString(void) const
             }
             else
             {
-                output += spacing + "for(_pg_i = 0; _pg_i < " + array + "; _pg_i++)\n";
+                output += spacing + "for(pg_i = 0; pg_i < " + array + "; pg_i++)\n";
                 spacing += TAB_IN;
             }
 
-            access1 += "[_pg_i]";
-            access2 += "[_pg_i]";
+            access1 += "[pg_i]";
+            access2 += "[pg_i]";
         }
 
         if(is2dArray())
@@ -2830,18 +2830,18 @@ std::string ProtocolField::getComparisonString(void) const
             if(!variable2dArray.empty())
             {
                 if(support.language == ProtocolSupport::c_language)
-                    output += spacing + "if(_pg_user1->" + variable2dArray + " == _pg_user2->" + variable2dArray + ")\n";
+                    output += spacing + "if(pg_user1->" + variable2dArray + " == pg_user2->" + variable2dArray + ")\n";
                 else
-                    output += spacing + "if(" + variable2dArray + " == _pg_user->" + variable2dArray + ")\n";
+                    output += spacing + "if(" + variable2dArray + " == pg_user->" + variable2dArray + ")\n";
 
                 output += spacing + "{\n";
                 spacing += TAB_IN;
                 closearraytest2 = true;
 
                 if(support.language == ProtocolSupport::c_language)
-                    output += spacing + "for(_pg_j = 0; (_pg_j < " + array2d + ") && (_pg_j < (unsigned)_pg_user1->" + variable2dArray + "); _pg_j++)\n";
+                    output += spacing + "for(pg_j = 0; (pg_j < " + array2d + ") && (pg_j < (unsigned)pg_user1->" + variable2dArray + "); pg_j++)\n";
                 else
-                    output += spacing + "for(_pg_j = 0; (_pg_j < " + array2d + ") && (_pg_j < (unsigned)" + variable2dArray + "); _pg_j++)\n";
+                    output += spacing + "for(pg_j = 0; (pg_j < " + array2d + ") && (pg_j < (unsigned)" + variable2dArray + "); pg_j++)\n";
 
                 output += spacing + "{\n";
                 spacing += TAB_IN;
@@ -2849,26 +2849,26 @@ std::string ProtocolField::getComparisonString(void) const
             }
             else
             {
-                output += spacing + "for(_pg_j = 0; _pg_j < " + array2d + "; _pg_j++)\n";
+                output += spacing + "for(pg_j = 0; pg_j < " + array2d + "; pg_j++)\n";
                 spacing += TAB_IN;
             }
 
-            access1 += "[_pg_j]";
-            access2 += "[_pg_j]";
+            access1 += "[pg_j]";
+            access2 += "[pg_j]";
         }
 
         if(inMemoryType.isStruct)
         {
             if(support.language == ProtocolSupport::c_language)
-                output += spacing + "_pg_report += compare" + typeName + "(_pg_prename + \":" + name + "\"";
+                output += spacing + "pg_report += compare" + typeName + "(pg_prename + \":" + name + "\"";
             else
-                output += spacing + "_pg_report += " + access1 + ".compare(_pg_prename + \":" + name + "\"";
+                output += spacing + "pg_report += " + access1 + ".compare(pg_prename + \":" + name + "\"";
 
             if(isArray())
-                output += " + \"[\" + std::to_string(_pg_i) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_i) + \"]\"";
 
             if(is2dArray())
-                output += " + \"[\" + std::to_string(_pg_j) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_j) + \"]\"";
 
             // Structure compare we need to pass the address of the structure, not the object
             if(support.language == ProtocolSupport::c_language)
@@ -2878,20 +2878,20 @@ std::string ProtocolField::getComparisonString(void) const
         }
         else
         {
-            // Simple value comparison to generate the _pg_report
+            // Simple value comparison to generate the pg_report
             output += spacing + "if(" + access1 + " != " + access2 + ")\n";
 
-            // The _pg_report includes the _pg_prename and the name
-            output += spacing + TAB_IN + "_pg_report += _pg_prename + \":" + name + "\" ";
+            // The pg_report includes the pg_prename and the name
+            output += spacing + TAB_IN + "pg_report += pg_prename + \":" + name + "\" ";
 
-            // The _pg_report needs to include the array indices
+            // The pg_report needs to include the array indices
             if(isArray())
-                output += " + \"[\" + std::to_string(_pg_i) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_i) + \"]\"";
 
             if(is2dArray())
-                output += " + \"[\" + std::to_string(_pg_j) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_j) + \"]\"";
 
-            // And finally the values go into the _pg_report
+            // And finally the values go into the pg_report
             if(!printScalerString.empty())
                 output += " + \" '\" + to_formatted_string(" + access1 + printScalerString + ", 16) + \"' '\" + to_formatted_string(" + access2 + printScalerString + ", 16) + \"'\\n\";\n";
             else if(inMemoryType.isFloat && (inMemoryType.bits > 32))
@@ -2914,7 +2914,7 @@ std::string ProtocolField::getComparisonString(void) const
             spacing.erase(spacing.size() - TAB_IN.size(), TAB_IN.size());
             output += spacing + "}\n";
             output += spacing + "else\n";
-            output += spacing + TAB_IN + "_pg_report += _pg_prename + \":" + name + " 2nd array dimension differs, array not compared\\n\";\n";
+            output += spacing + TAB_IN + "pg_report += pg_prename + \":" + name + " 2nd array dimension differs, array not compared\\n\";\n";
         }
 
         if(closeforloop)
@@ -2928,7 +2928,7 @@ std::string ProtocolField::getComparisonString(void) const
             spacing.erase(spacing.size() - TAB_IN.size(), TAB_IN.size());
             output += spacing + "}\n";
             output += spacing + "else\n";
-            output += spacing + TAB_IN + "_pg_report += _pg_prename + \":" + name + " array dimension differs, array not compared\\n\";\n";
+            output += spacing + TAB_IN + "pg_report += pg_prename + \":" + name + " array dimension differs, array not compared\\n\";\n";
         }
 
     }// else numeric output
@@ -2952,7 +2952,7 @@ std::string ProtocolField::getTextPrintString(void) const
 
     if(inMemoryType.isString)
     {
-        output += TAB_IN + "_pg_report += _pg_prename + \":" + name + " '\" + std::string(" + getEncodeFieldAccess(true) + ") + \"'\\n\";\n";
+        output += TAB_IN + "pg_report += pg_prename + \":" + name + " '\" + std::string(" + getEncodeFieldAccess(true) + ") + \"'\\n\";\n";
     }
     else
     {
@@ -2976,16 +2976,16 @@ std::string ProtocolField::getTextPrintString(void) const
                 if(mystruct != nullptr)
                     signame = mystruct->getStructName();
 
-                output += spacing + "_pg_report += textPrint" + signame + "(_pg_prename + \":" + name + "\"";
+                output += spacing + "pg_report += textPrint" + signame + "(pg_prename + \":" + name + "\"";
             }
             else
-                output += spacing + "_pg_report += " + getEncodeFieldAccess(true) + ".textPrint(_pg_prename + \":" + name + "\"";
+                output += spacing + "pg_report += " + getEncodeFieldAccess(true) + ".textPrint(pg_prename + \":" + name + "\"";
 
             if(isArray())
-                output += " + \"[\" + std::to_string(_pg_i) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_i) + \"]\"";
 
             if(is2dArray())
-                output += " + \"[\" + std::to_string(_pg_j) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_j) + \"]\"";
 
             if(support.language == ProtocolSupport::c_language)
                 output += ", " + getEncodeFieldAccess(true);
@@ -2994,17 +2994,17 @@ std::string ProtocolField::getTextPrintString(void) const
         }
         else
         {
-            // The _pg_report includes the _pg_prename and the name
-            output += spacing + "_pg_report += _pg_prename + \":" + name + "\"";
+            // The pg_report includes the pg_prename and the name
+            output += spacing + "pg_report += pg_prename + \":" + name + "\"";
 
-            // The _pg_report needs to include the array indices
+            // The pg_report needs to include the array indices
             if(isArray())
-                output += " + \"[\" + std::to_string(_pg_i) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_i) + \"]\"";
 
             if(is2dArray())
-                output += " + \"[\" + std::to_string(_pg_j) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_j) + \"]\"";
 
-            // And finally the values go into the _pg_report
+            // And finally the values go into the pg_report
             if(!printScalerString.empty())
                 output += " + \" '\" +  to_formatted_string(" + getEncodeFieldAccess(true) + printScalerString + ", 16) + \"'\\n\";\n";
             else if(inMemoryType.isFloat && (inMemoryType.bits > 32))
@@ -3038,7 +3038,7 @@ std::string ProtocolField::getTextReadString(void) const
     if(inMemoryType.isString)
     {
         // Notice the use of the "pg" copy function, which is just like strncpy but without the security vulnerabilities
-        output += TAB_IN + "pgstrncpy(" + getDecodeFieldAccess(true) + ", extractText(_pg_prename + \":" + name + "\", _pg_source, &_pg_fieldcount).c_str(), " + array + ");\n";
+        output += TAB_IN + "pgstrncpy(" + getDecodeFieldAccess(true) + ", extractText(pg_prename + \":" + name + "\", pg_source, &pg_fieldcount).c_str(), " + array + ");\n";
     }
     else
     {
@@ -3068,62 +3068,62 @@ std::string ProtocolField::getTextReadString(void) const
                 if(mystruct != nullptr)
                     signame = mystruct->getStructName();
 
-                output += spacing + "_pg_fieldcount += textRead" + signame + "(_pg_prename + \":" + name + "\"";
+                output += spacing + "pg_fieldcount += textRead" + signame + "(pg_prename + \":" + name + "\"";
             }
             else
-                output += spacing + "_pg_fieldcount += " + getDecodeFieldAccess(true) + ".textRead(_pg_prename + \":" + name + "\"";
+                output += spacing + "pg_fieldcount += " + getDecodeFieldAccess(true) + ".textRead(pg_prename + \":" + name + "\"";
 
             if(isArray())
-                output += " + \"[\" + std::to_string(_pg_i) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_i) + \"]\"";
 
             if(is2dArray())
-                output += " + \"[\" + std::to_string(_pg_j) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_j) + \"]\"";
 
             // Structure read, we need to pass the address of the structure, not the object
             if(support.language == ProtocolSupport::c_language)
-                output += ", _pg_source, " + getDecodeFieldAccess(true) + ");\n";
+                output += ", pg_source, " + getDecodeFieldAccess(true) + ");\n";
             else
-                output += ", _pg_source);\n";
+                output += ", pg_source);\n";
         }
         else
         {
             // First get the text
-            output += spacing + "_pg_text = extractText(_pg_prename + \":" + name + "\"";
+            output += spacing + "pg_text = extractText(pg_prename + \":" + name + "\"";
 
             // The array indices are part of the key text
             if(isArray())
             {
-                output += " + \"[\" + std::to_string(_pg_i) + \"]\"";
+                output += " + \"[\" + std::to_string(pg_i) + \"]\"";
 
                 if(is2dArray())
-                    output += " + \"[\" + std::to_string(_pg_j) + \"]\"";
+                    output += " + \"[\" + std::to_string(pg_j) + \"]\"";
             }
 
-            output += ", _pg_source, &_pg_fieldcount);\n";
+            output += ", pg_source, &pg_fieldcount);\n";
 
             // Check the text and get a result if it is not empty
-            output += spacing + "if(!_pg_text.empty())\n";
+            output += spacing + "if(!pg_text.empty())\n";
 
             // Prefer std::strtox instead of std::stox because the former does not throw and exception and we can tell it to automatically interpret the base
             if(!readScalerString.empty())
-                output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtod(_pg_text.c_str(), 0)" + readScalerString + ");\n";
+                output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtod(pg_text.c_str(), 0)" + readScalerString + ");\n";
             else if(inMemoryType.isFloat && (inMemoryType.bits > 32))
-                output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = std::strtod(_pg_text.c_str(), 0);\n";
+                output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = std::strtod(pg_text.c_str(), 0);\n";
             else if(inMemoryType.isFloat)
-                output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = std::strtof(_pg_text.c_str(), 0);\n";
+                output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = std::strtof(pg_text.c_str(), 0);\n";
             else if(inMemoryType.isSigned)
             {
                 if(inMemoryType.bits > 32)
-                    output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtoll(_pg_text.c_str(), 0, 0));\n";
+                    output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtoll(pg_text.c_str(), 0, 0));\n";
                 else
-                    output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtol(_pg_text.c_str(), 0, 0));\n";
+                    output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtol(pg_text.c_str(), 0, 0));\n";
             }
             else
             {
                 if(inMemoryType.bits > 32)
-                    output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtoull(_pg_text.c_str(), 0, 0));\n";
+                    output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtoull(pg_text.c_str(), 0, 0));\n";
                 else
-                    output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtoul(_pg_text.c_str(), 0, 0));\n";
+                    output += spacing + TAB_IN + getDecodeFieldAccess(true) + " = (" + typeName + ")(std::strtoul(pg_text.c_str(), 0, 0));\n";
             }
 
         }// else not a struct
@@ -3166,7 +3166,7 @@ std::string ProtocolField::getMapEncodeString(void) const
 
     if(inMemoryType.isString)
     {
-        output += TAB_IN + "_pg_map[_pg_prename + \":" + name + "\"] = QString(" + getEncodeFieldAccess(true) + ");\n";
+        output += TAB_IN + "pg_map[pg_prename + \":" + name + "\"] = QString(" + getEncodeFieldAccess(true) + ");\n";
     }
     else
     {
@@ -3190,30 +3190,30 @@ std::string ProtocolField::getMapEncodeString(void) const
                 if(mystruct != nullptr)
                     signame = mystruct->getStructName();
 
-                output += spacing + "mapEncode" + signame + "(_pg_prename + \":" + name + "\"";
+                output += spacing + "mapEncode" + signame + "(pg_prename + \":" + name + "\"";
             }
             else
-                output += spacing + getEncodeFieldAccess(true) + ".mapEncode(_pg_prename + \":" + name + "\"";
+                output += spacing + getEncodeFieldAccess(true) + ".mapEncode(pg_prename + \":" + name + "\"";
 
             if(isArray())
-                output += " + \"[\" + QString::number(_pg_i) + \"]\"";
+                output += " + \"[\" + QString::number(pg_i) + \"]\"";
             if(is2dArray())
-                output += " + \"[\" + QString::number(_pg_j) + \"]\"";
+                output += " + \"[\" + QString::number(pg_j) + \"]\"";
 
             if(support.language == ProtocolSupport::c_language)
-                output += ", _pg_map, " + getEncodeFieldAccess(true) + ");\n";
+                output += ", pg_map, " + getEncodeFieldAccess(true) + ");\n";
             else
-                output += ", _pg_map);\n";
+                output += ", pg_map);\n";
 
         }// data type is a struct
         else
         {
-            output += spacing + "_pg_map[_pg_prename + \":" + name + "\"";
+            output += spacing + "pg_map[pg_prename + \":" + name + "\"";
 
             if(isArray())
-                output += " + \"[\" + QString::number(_pg_i) + \"]\"";
+                output += " + \"[\" + QString::number(pg_i) + \"]\"";
             if(is2dArray())
-                output += " + \"[\" + QString::number(_pg_j) + \"]\"";
+                output += " + \"[\" + QString::number(pg_j) + \"]\"";
 
             output += "] = ";
 
@@ -3262,12 +3262,12 @@ std::string ProtocolField::getMapDecodeString(void) const
 
     if(inMemoryType.isString)
     {
-        key = "_pg_prename + \":" + name + "\"";
+        key = "pg_prename + \":" + name + "\"";
 
         output += TAB_IN + "key = " + key + ";\n";
         output += "\n";
-        output += TAB_IN + "if (_pg_map.contains(key))\n";
-        output += TAB_IN + TAB_IN + "qstrncpy(" + getDecodeFieldAccess(true) + ", _pg_map[key].toString().toLatin1().constData(), " + array + ");\n";
+        output += TAB_IN + "if (pg_map.contains(key))\n";
+        output += TAB_IN + TAB_IN + "qstrncpy(" + getDecodeFieldAccess(true) + ", pg_map[key].toString().toLatin1().constData(), " + array + ");\n";
     }
     else
     {
@@ -3297,34 +3297,34 @@ std::string ProtocolField::getMapDecodeString(void) const
                 if(mystruct != nullptr)
                     signame = mystruct->getStructName();
 
-                output += spacing + "mapDecode" + signame + "(_pg_prename + \":" + name + "\"";
+                output += spacing + "mapDecode" + signame + "(pg_prename + \":" + name + "\"";
             }
             else
-                output += spacing + getDecodeFieldAccess(true) + ".mapDecode(_pg_prename + \":" + name + "\"";
+                output += spacing + getDecodeFieldAccess(true) + ".mapDecode(pg_prename + \":" + name + "\"";
 
             if(isArray())
-                output += " + \"[\" + QString::number(_pg_i) + \"]\"";
+                output += " + \"[\" + QString::number(pg_i) + \"]\"";
             if(is2dArray())
-                output += " + \"[\" + QString::number(_pg_j) + \"]\"";
+                output += " + \"[\" + QString::number(pg_j) + \"]\"";
 
             if(support.language == ProtocolSupport::c_language)
-                output += ", _pg_map, " + getDecodeFieldAccess(true) + ");\n";
+                output += ", pg_map, " + getDecodeFieldAccess(true) + ");\n";
             else
-                output += ", _pg_map);\n";
+                output += ", pg_map);\n";
 
         }// data type is a struct
         else
         {
-            key = "_pg_prename + \":" + name + "\"";
+            key = "pg_prename + \":" + name + "\"";
 
             if(isArray())
-                key += " + \"[\" + QString::number(_pg_i) + \"]\"";
+                key += " + \"[\" + QString::number(pg_i) + \"]\"";
             if(is2dArray())
-                key += " + \"[\" + QString::number(_pg_j) + \"]\"";
+                key += " + \"[\" + QString::number(pg_j) + \"]\"";
 
             output += spacing + "key = " + key + ";\n";
 
-            decode = "_pg_map[key]";
+            decode = "pg_map[key]";
 
             if(inMemoryType.isFloat || !printScalerString.empty())
                 decode += ".toDouble";
@@ -3349,7 +3349,7 @@ std::string ProtocolField::getMapDecodeString(void) const
              * 3. Load out the value from the map if 1. and 2. pass
              */
 
-            output += spacing + "if(_pg_map.contains(key))\n";
+            output += spacing + "if(pg_map.contains(key))\n";
             output += spacing + "{\n";
             output += spacing + TAB_IN + decode + "(&ok);\n";
             output += spacing + TAB_IN + "if(ok)\n";
@@ -3564,13 +3564,13 @@ std::string ProtocolField::getSetToValueString(bool isStructureMember, std::stri
         {
             if(is2dArray())
             {
-                output += TAB_IN + "for(_pg_i = 0; _pg_i < " + array + "; _pg_i++)\n";
-                output += TAB_IN + TAB_IN + "for(_pg_j = 0; _pg_j < " + array2d + "; _pg_j++)\n";
+                output += TAB_IN + "for(pg_i = 0; pg_i < " + array + "; pg_i++)\n";
+                output += TAB_IN + TAB_IN + "for(pg_j = 0; pg_j < " + array2d + "; pg_j++)\n";
                 output += TAB_IN + TAB_IN + TAB_IN + access + " = " + value + ";\n";
             }
             else
             {
-                output += TAB_IN + "for(_pg_i = 0; _pg_i < " + array + "; _pg_i++)\n";
+                output += TAB_IN + "for(pg_i = 0; pg_i < " + array + "; pg_i++)\n";
                 output += TAB_IN + TAB_IN + access + " = " + value + ";\n";
             }
         }
@@ -4365,19 +4365,19 @@ std::string ProtocolField::getEncodeStringForBitfield(int* bitcount, bool isStru
 
     if(usesEncodeTempBitfield())
     {
-        output += TAB_IN + "_pg_tempbitfield = (unsigned int)" + argument + ";\n";
-        argument = "_pg_tempbitfield";
+        output += TAB_IN + "pg_tempbitfield = (unsigned int)" + argument + ";\n";
+        argument = "pg_tempbitfield";
     }
     else if(usesEncodeTempLongBitfield())
     {
-        output += TAB_IN + "_pg_templongbitfield = (uint64_t)" + argument + ";\n";
-        argument = "_pg_templongbitfield";
+        output += TAB_IN + "pg_templongbitfield = (uint64_t)" + argument + ";\n";
+        argument = "pg_templongbitfield";
     }
 
     if(bitfieldData.groupMember)
-        output += ProtocolBitfield::getEncodeString(TAB_IN, argument, "_pg_bitfieldbytes", "_pg_bitfieldindex", bitfieldData.startingBitCount, encodedType.bits);
+        output += ProtocolBitfield::getEncodeString(TAB_IN, argument, "pg_bitfieldbytes", "pg_bitfieldindex", bitfieldData.startingBitCount, encodedType.bits);
     else
-        output += ProtocolBitfield::getEncodeString(TAB_IN, argument, "_pg_data", "_pg_byteindex", bitfieldData.startingBitCount, encodedType.bits);
+        output += ProtocolBitfield::getEncodeString(TAB_IN, argument, "pg_data", "pg_byteindex", bitfieldData.startingBitCount, encodedType.bits);
 
     // Keep track of the total bits
     *bitcount += encodedType.bits;
@@ -4394,11 +4394,11 @@ std::string ProtocolField::getEncodeStringForBitfield(int* bitcount, bool isStru
             output += TAB_IN + "// Encode the entire group of bits in one shot\n";
 
             if(support.bigendian)
-                output += TAB_IN + "bytesToBeBytes(_pg_bitfieldbytes, _pg_data, &_pg_byteindex, " + std::to_string(num) + ");\n";
+                output += TAB_IN + "bytesToBeBytes(pg_bitfieldbytes, pg_data, &pg_byteindex, " + std::to_string(num) + ");\n";
             else
-                output += TAB_IN + "bytesToLeBytes(_pg_bitfieldbytes, _pg_data, &_pg_byteindex, " + std::to_string(num) + ");\n";
+                output += TAB_IN + "bytesToLeBytes(pg_bitfieldbytes, pg_data, &pg_byteindex, " + std::to_string(num) + ");\n";
 
-            output += TAB_IN + "_pg_bitfieldindex = 0;\n\n";
+            output += TAB_IN + "pg_bitfieldindex = 0;\n";
 
         }// if terminating a group
         else if((*bitcount) != 0)
@@ -4406,7 +4406,7 @@ std::string ProtocolField::getEncodeStringForBitfield(int* bitcount, bool isStru
             // Increment our byte counter, 1 to 8 bits should result in 1 byte, 9 to 16 bits in 2 bytes, etc.
             int bytes = ((*bitcount)+7)/8;
 
-            output += TAB_IN + "_pg_byteindex += " + std::to_string(bytes) + "; // close bit field\n\n";
+            output += TAB_IN + "pg_byteindex += " + std::to_string(bytes) + "; // close bit field\n";
 
         }// else if terminating a non-group
 
@@ -4452,7 +4452,7 @@ std::string ProtocolField::getDecodeStringForBitfield(int* bitcount, bool isStru
             lengthString = std::to_string(((*bitcount) + encodedType.bits + 7)/8);
         }
 
-        output += TAB_IN + "if(_pg_byteindex + " + lengthString + " > _pg_numbytes)\n";
+        output += TAB_IN + "if(pg_byteindex + " + lengthString + " > pg_numbytes)\n";
         output += TAB_IN + TAB_IN + "return " + getReturnCode(true) + ";\n";
         output += "\n";
     }
@@ -4462,9 +4462,9 @@ std::string ProtocolField::getDecodeStringForBitfield(int* bitcount, bool isStru
         int num = (bitfieldData.groupBits+7)/8;
         output += TAB_IN + "// Decode the entire group of bits in one shot\n";
         if(support.bigendian)
-            output += TAB_IN + "bytesFromBeBytes(_pg_bitfieldbytes, _pg_data, &_pg_byteindex, " + std::to_string(num) + ");\n";
+            output += TAB_IN + "bytesFromBeBytes(pg_bitfieldbytes, pg_data, &pg_byteindex, " + std::to_string(num) + ");\n";
         else
-            output += TAB_IN + "bytesFromLeBytes(_pg_bitfieldbytes, _pg_data, &_pg_byteindex, " + std::to_string(num) + ");\n";
+            output += TAB_IN + "bytesFromLeBytes(pg_bitfieldbytes, pg_data, &pg_byteindex, " + std::to_string(num) + ");\n";
 
         output += "\n";
     }
@@ -4480,13 +4480,13 @@ std::string ProtocolField::getDecodeStringForBitfield(int* bitcount, bool isStru
     std::string bitsindex;
     if(bitfieldData.groupMember)
     {
-        bitssource = "_pg_bitfieldbytes";
-        bitsindex = "_pg_bitfieldindex";
+        bitssource = "pg_bitfieldbytes";
+        bitsindex = "pg_bitfieldindex";
     }
     else
     {
-        bitssource = "_pg_data";
-        bitsindex = "_pg_byteindex";
+        bitssource = "pg_data";
+        bitsindex = "pg_byteindex";
     }
 
     // Handle the case where we just want to skip some bits
@@ -4506,18 +4506,18 @@ std::string ProtocolField::getDecodeStringForBitfield(int* bitcount, bool isStru
             if(usesDecodeTempBitfield())
             {
                 // This decodes the bitfield into the temporary variable
-                output += ProtocolBitfield::getDecodeString(TAB_IN, "_pg_tempbitfield", cast, bitssource, bitsindex, *bitcount, encodedType.bits);
+                output += ProtocolBitfield::getDecodeString(TAB_IN, "pg_tempbitfield", cast, bitssource, bitsindex, *bitcount, encodedType.bits);
 
                 // This tests the temporary variable and sets the boolean
-                output += TAB_IN + argument + " = (_pg_tempbitfield) ? true : false;\n";
+                output += TAB_IN + argument + " = (pg_tempbitfield) ? true : false;\n";
             }
             else if(usesDecodeTempLongBitfield())
             {
                 // This decodes the bitfield into the temporary variable
-                output += ProtocolBitfield::getDecodeString(TAB_IN, "_pg_templongbitfield", cast, bitssource, bitsindex, *bitcount, encodedType.bits);
+                output += ProtocolBitfield::getDecodeString(TAB_IN, "pg_templongbitfield", cast, bitssource, bitsindex, *bitcount, encodedType.bits);
 
                 // This tests the temporary variable and sets the boolean
-                output += TAB_IN + argument + " = (_pg_templongbitfield) ? true : false;\n";
+                output += TAB_IN + argument + " = (pg_templongbitfield) ? true : false;\n";
             }
             else
             {
@@ -4530,9 +4530,9 @@ std::string ProtocolField::getDecodeStringForBitfield(int* bitcount, bool isStru
         {
             // How we are going to access the field
             if(usesDecodeTempBitfield())
-                argument = "_pg_tempbitfield";
+                argument = "pg_tempbitfield";
             else if(usesDecodeTempLongBitfield())
-                argument = "_pg_templongbitfield";
+                argument = "pg_templongbitfield";
             else
             {
                 // If we are going to assign this bitfield directly to an enumeration,
@@ -4639,7 +4639,7 @@ std::string ProtocolField::getDecodeStringForBitfield(int* bitcount, bool isStru
     {
         if((bitfieldData.groupMember) && (bitfieldData.groupBits > 0))
         {
-            output += TAB_IN + "_pg_bitfieldindex = 0;\n";
+            output += TAB_IN + "pg_bitfieldindex = 0;\n";
 
         }// if terminating a group
         else if((*bitcount) != 0)
@@ -4647,7 +4647,7 @@ std::string ProtocolField::getDecodeStringForBitfield(int* bitcount, bool isStru
             // Increment our byte counter, 1 to 8 bits should result in 1 byte, 9 to 16 bits in 2 bytes, etc.
             int bytes = ((*bitcount)+7)/8;
 
-            output += TAB_IN + "_pg_byteindex += " + std::to_string(bytes) + "; // close bit field\n";
+            output += TAB_IN + "pg_byteindex += " + std::to_string(bytes) + "; // close bit field\n";
 
         }// else if terminating a non-group
 
@@ -4681,7 +4681,7 @@ std::string ProtocolField::getCloseBitfieldString(int* bitcount) const
         // progress, so increment past that
         if((*bitcount) % 8)
         {
-            output += spacing + "bitcount = 0; _pg_byteindex++; // close bit field, go to next byte\n";
+            output += spacing + "bitcount = 0; pg_byteindex++; // close bit field, go to next byte\n";
         }
         else
         {
@@ -4717,9 +4717,9 @@ std::string ProtocolField::getEncodeStringForString(bool isStructureMember) cons
         output += "    // " + comment + "\n";
 
     if(constantstring.empty())
-        output += "    stringToBytes(" + getEncodeFieldAccess(isStructureMember) + ", _pg_data, &_pg_byteindex, " + array;
+        output += "    stringToBytes(" + getEncodeFieldAccess(isStructureMember) + ", pg_data, &pg_byteindex, " + array;
     else
-        output += "    stringToBytes(" + constantstring + ", _pg_data, &_pg_byteindex, " + array;
+        output += "    stringToBytes(" + constantstring + ", pg_data, &pg_byteindex, " + array;
 
     if(inMemoryType.isFixedString)
         output += ", 1);\n";
@@ -4756,31 +4756,31 @@ std::string ProtocolField::getDecodeStringForString(bool isStructureMember, bool
         if(inMemoryType.isFixedString)
         {
             // If its a fixed string we must have the full monty
-            output += spacing + "if(_pg_byteindex + " + array + " > _pg_numbytes)\n";
+            output += spacing + "if(pg_byteindex + " + array + " > pg_numbytes)\n";
             output += spacing + TAB_IN + "return 1;\n";
             output += "\n";
-            output += spacing + "stringFromBytes(" + getDecodeFieldAccess(isStructureMember) + ", _pg_data, &_pg_byteindex, " + array + ", 1);\n";
+            output += spacing + "stringFromBytes(" + getDecodeFieldAccess(isStructureMember) + ", pg_data, &pg_byteindex, " + array + ", 1);\n";
         }
         else
         {
             // Normal strings can be as short as a single character (empty strings with just a null)
-            output += spacing + "if(_pg_byteindex + 1 > _pg_numbytes)\n";
+            output += spacing + "if(pg_byteindex + 1 > pg_numbytes)\n";
             output += spacing + TAB_IN + "return 1;\n";
             output += "\n";
 
             // When pulling the bytes we have to control the maximum, it could be limited by the in memory space, or by the packet size
-            output += spacing + "stringFromBytes(" + getDecodeFieldAccess(isStructureMember) + ", _pg_data, &_pg_byteindex, " + array + " < (_pg_numbytes - _pg_byteindex) ? " + array + " : (_pg_numbytes - _pg_byteindex), 0);\n";
+            output += spacing + "stringFromBytes(" + getDecodeFieldAccess(isStructureMember) + ", pg_data, &pg_byteindex, " + array + " < (pg_numbytes - pg_byteindex) ? " + array + " : (pg_numbytes - pg_byteindex), 0);\n";
         }
     }
     else
     {
         if(inMemoryType.isFixedString)
         {
-            output += spacing + "stringFromBytes(" + getDecodeFieldAccess(isStructureMember) + ", _pg_data, &_pg_byteindex, " + array + ", 1);\n";
+            output += spacing + "stringFromBytes(" + getDecodeFieldAccess(isStructureMember) + ", pg_data, &pg_byteindex, " + array + ", 1);\n";
         }
         else
         {
-            output += spacing + "stringFromBytes(" + getDecodeFieldAccess(isStructureMember) + ", _pg_data, &_pg_byteindex, " + array + ", 0);\n";
+            output += spacing + "stringFromBytes(" + getDecodeFieldAccess(isStructureMember) + ", pg_data, &pg_byteindex, " + array + ", 0);\n";
         }
     }
 
@@ -4840,7 +4840,7 @@ std::string ProtocolField::getEncodeStringForStructure(bool isStructureMember) c
     access = getEncodeFieldAccess(isStructureMember);
 
     if(support.language == ProtocolSupport::c_language)
-        output += spacing + "encode" + typeName + "(_pg_data, &_pg_byteindex, " + access + ");\n";
+        output += spacing + "encode" + typeName + "(pg_data, &pg_byteindex, " + access + ");\n";
     else
     {
         const ProtocolStructure* struc = parser->lookUpStructure(typeName);
@@ -4854,14 +4854,14 @@ std::string ProtocolField::getEncodeStringForStructure(bool isStructureMember) c
             // interfaces between here and the data we are going to touch.
             /// TODO: is there a better way? A very complex topic...
             if(isStructureMember || isArray())
-                output += spacing + "(static_cast<const " + typeName + "*>(&" + access + "))->encode(_pg_data, &_pg_byteindex);\n";
+                output += spacing + "(static_cast<const " + typeName + "*>(&" + access + "))->encode(pg_data, &pg_byteindex);\n";
             else
-                output += spacing + "(static_cast<const " + typeName + "*>(" + access + "))->encode(_pg_data, &_pg_byteindex);\n";
+                output += spacing + "(static_cast<const " + typeName + "*>(" + access + "))->encode(pg_data, &pg_byteindex);\n";
         }
         else if(isStructureMember || isArray())
-            output += spacing + access + ".encode(_pg_data, &_pg_byteindex);\n";
+            output += spacing + access + ".encode(pg_data, &pg_byteindex);\n";
         else
-            output += spacing + access + "->encode(_pg_data, &_pg_byteindex);\n";
+            output += spacing + access + "->encode(pg_data, &pg_byteindex);\n";
     }
 
     if(!dependsOn.empty())
@@ -4917,7 +4917,7 @@ std::string ProtocolField::getDecodeStringForStructure(bool isStructureMember) c
 
     if(support.language == ProtocolSupport::c_language)
     {
-        output += spacing + "if(decode" + typeName + "(_pg_data, &_pg_byteindex, " + access + ") == 0)\n";
+        output += spacing + "if(decode" + typeName + "(pg_data, &pg_byteindex, " + access + ") == 0)\n";
         output += spacing + TAB_IN + "return 0;\n";
     }
     else
@@ -4933,14 +4933,14 @@ std::string ProtocolField::getDecodeStringForStructure(bool isStructureMember) c
             // interfaces between here and the data we are going to touch.
             /// TODO: is there a better way? A very complex topic...
             if(isStructureMember || isArray())
-                output += spacing + "if((static_cast<" + typeName + "*>(&" + access + "))->decode(_pg_data, &_pg_byteindex) == false)\n";
+                output += spacing + "if((static_cast<" + typeName + "*>(&" + access + "))->decode(pg_data, &pg_byteindex) == false)\n";
             else
-                output += spacing + "if((static_cast<" + typeName + "*>(" + access + "))->decode(_pg_data, &_pg_byteindex) == false)\n";
+                output += spacing + "if((static_cast<" + typeName + "*>(" + access + "))->decode(pg_data, &pg_byteindex) == false)\n";
         }
         else if(isStructureMember || isArray())
-            output += spacing + "if(" + access + ".decode(_pg_data, &_pg_byteindex) == false)\n";
+            output += spacing + "if(" + access + ".decode(pg_data, &pg_byteindex) == false)\n";
         else
-            output += spacing + "if(" + access + "->decode(_pg_data, &_pg_byteindex) == false)\n";
+            output += spacing + "if(" + access + "->decode(pg_data, &pg_byteindex) == false)\n";
 
         output += spacing + TAB_IN + "return false;\n";
     }
@@ -5090,7 +5090,7 @@ std::string ProtocolField::getEncodeStringForField(bool isStructureMember) const
         // the in-memory type as a double, but the encoded as a float
         std::string cast = "(" + encodedType.toTypeString() + ")";
 
-        output += spacing + arrayspacing + "float" + std::to_string(encodedType.bits) + "To" + endian + "Bytes(" + cast + argument + scalestring + ", _pg_data, &_pg_byteindex";
+        output += spacing + arrayspacing + "float" + std::to_string(encodedType.bits) + "To" + endian + "Bytes(" + cast + argument + scalestring + ", pg_data, &pg_byteindex";
 
         if((encodedType.bits == 16) || (encodedType.bits == 24))
             output += ", " + std::to_string(encodedType.sigbits);
@@ -5144,7 +5144,7 @@ std::string ProtocolField::getEncodeStringForField(bool isStructureMember) const
             output += "Unsigned";
 
         // More of the encode call signature
-        output += endian + "Bytes(" + cast + argument + ", _pg_data, &_pg_byteindex";
+        output += endian + "Bytes(" + cast + argument + ", pg_data, &pg_byteindex";
 
         if(isFloatScaling())
         {
@@ -5204,7 +5204,7 @@ std::string ProtocolField::getEncodeStringForField(bool isStructureMember) const
         }// else if not constant
 
         // This is the termination of the function and the line
-        function += ", _pg_data, &_pg_byteindex);\n";
+        function += ", pg_data, &pg_byteindex);\n";
 
         output += spacing + arrayspacing + function;
 
@@ -5355,7 +5355,7 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
     // If this field has a default value, or overrides a previous value
     if(defaultEnabled && (!defaultString.empty() || overridesPrevious))
     {
-        output += spacing + "if(_pg_byteindex + " + lengthString + " > _pg_numbytes)\n";
+        output += spacing + "if(pg_byteindex + " + lengthString + " > pg_numbytes)\n";
         output += spacing + TAB_IN + "return " + getReturnCode(true) + ";\n";
         output += "\n";
     }
@@ -5379,13 +5379,13 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
             if(encodedType.isFloat)
             {
                 if(encodedType.bits == 16)
-                    output += "float16From" + endian + "Bytes(_pg_data, &_pg_byteindex, " + std::to_string(encodedType.sigbits) + ")";
+                    output += "float16From" + endian + "Bytes(pg_data, &pg_byteindex, " + std::to_string(encodedType.sigbits) + ")";
                 else if(encodedType.bits == 24)
-                    output += "float24From" + endian + "Bytes(_pg_data, &_pg_byteindex, " + std::to_string(encodedType.sigbits) + ")";
+                    output += "float24From" + endian + "Bytes(pg_data, &pg_byteindex, " + std::to_string(encodedType.sigbits) + ")";
                 else if((inMemoryType.bits > 32) && support.float64)
-                    output += "float64From" + endian + "Bytes(_pg_data, &_pg_byteindex)";
+                    output += "float64From" + endian + "Bytes(pg_data, &pg_byteindex)";
                 else
-                    output += "float32From" + endian + "Bytes(_pg_data, &_pg_byteindex)";
+                    output += "float32From" + endian + "Bytes(pg_data, &pg_byteindex)";
             }
             else
             {
@@ -5394,7 +5394,7 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
                 else
                     output += "uint";
 
-                output += std::to_string(encodedType.bits) + "From" + endian + "Bytes(_pg_data, &_pg_byteindex)";
+                output += std::to_string(encodedType.bits) + "From" + endian + "Bytes(pg_data, &pg_byteindex)";
             }
 
             output += " != (" + encodedType.toTypeString() + ") " + constantstring + ")\n";
@@ -5407,7 +5407,7 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
             if(comment.empty())
                 output += spacing + "// Skip over reserved space\n";
 
-            output += spacing + "_pg_byteindex += " + lengthString + ";\n";
+            output += spacing + "pg_byteindex += " + lengthString + ";\n";
 
         }// else constant value is not checked
 
@@ -5436,7 +5436,7 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
             if(scaler != 1.0)
                 scalestring = "(" + getNumberString(1.0, inMemoryType.bits) + "/" + getNumberString(scaler, inMemoryType.bits) + ")*" ;
 
-            output += spacing + arrayspacing + argument + " = " + scalestring + "float" + std::to_string(encodedType.bits) + "From" + endian + "Bytes(_pg_data, &_pg_byteindex";
+            output += spacing + arrayspacing + argument + " = " + scalestring + "float" + std::to_string(encodedType.bits) + "From" + endian + "Bytes(pg_data, &pg_byteindex";
 
             if((encodedType.bits == 16) || (encodedType.bits == 24))
                 output += ", " + std::to_string(encodedType.sigbits);
@@ -5466,7 +5466,7 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
             else
                 output += "Unsigned";
 
-            output += endian + "Bytes(_pg_data, &_pg_byteindex";
+            output += endian + "Bytes(pg_data, &pg_byteindex";
 
             // Signature changes for signed versus unsigned
             if(!encodedType.isSigned)
@@ -5489,8 +5489,8 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
                 if((inMemoryType.isSigned != encodedType.isSigned) || (inMemoryType.bits < encodedType.bits))
                     output += "(" + inMemoryType.toTypeString() + ")";
 
-                // "int32FromBeBytes(data, &_pg_byteindex)" for example
-                output += "(" + encodedType.toSigString() + "From" + endian + "Bytes(_pg_data, &_pg_byteindex) + " + std::to_string((int64_t)round(encodedMin)) + ");\n";
+                // "int32FromBeBytes(data, &pg_byteindex)" for example
+                output += "(" + encodedType.toSigString() + "From" + endian + "Bytes(pg_data, &pg_byteindex) + " + std::to_string((int64_t)round(encodedMin)) + ");\n";
             }
             else
             {
@@ -5507,7 +5507,7 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
                     output += "Unsigned";
 
                 // In an endian order
-                output += endian + "Bytes(_pg_data, &_pg_byteindex";
+                output += endian + "Bytes(pg_data, &pg_byteindex";
 
                 // Signature changes for signed versus unsigned
                 if(!encodedType.isSigned)
@@ -5528,8 +5528,8 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
             else
                 function = "uint";
 
-            // "int32FromBeBytes(data, &_pg_byteindex)" for example
-            function += std::to_string(encodedType.bits) + "From" + endian + "Bytes(_pg_data, &_pg_byteindex)";
+            // "int32FromBeBytes(data, &pg_byteindex)" for example
+            function += std::to_string(encodedType.bits) + "From" + endian + "Bytes(pg_data, &pg_byteindex)";
 
             if(inMemoryType.isBool)
             {
@@ -5538,7 +5538,7 @@ std::string ProtocolField::getDecodeStringForField(bool isStructureMember, bool 
             else if(inMemoryType.isFloat || (inMemoryType.bits != encodedType.bits) || inMemoryType.isEnum)
             {
                 // Add a cast in case the encoded type is different from the in memory type
-                // "int32ToBeBytes((int32_t)((_pg_user->value - min)*scale)" for example
+                // "int32ToBeBytes((int32_t)((pg_user->value - min)*scale)" for example
                 function = "(" + typeName + ")" + function;
             }
 

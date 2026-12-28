@@ -747,86 +747,86 @@ void ProtocolPacket::createStructurePacketFunctions(void)
         compareSource->makeLineSeparator();
         compareSource->write("/*!\n");
         compareSource->write(" * Compare two " + name + " packets and generate a report of any differences.\n");
-        compareSource->write(" * \\param _pg_prename is prepended to the name of the data field in the comparison report\n");
-        compareSource->write(" * \\param _pg_pkt1 is the first data to compare\n");
-        compareSource->write(" * \\param _pg_pkt2 is the second data to compare\n");
+        compareSource->write(" * \\param pg_prename is prepended to the name of the data field in the comparison report\n");
+        compareSource->write(" * \\param pg_pkt1 is the first data to compare\n");
+        compareSource->write(" * \\param pg_pkt2 is the second data to compare\n");
         compareSource->write(" * \\return a string describing any differences between pk1 and pkt2. The string will be empty if there are no differences\n");
         compareSource->write(" */\n");
 
         if(support.language == ProtocolSupport::c_language)
-            compareSource->write("std::string compare" + (support.prefix + name + support.packetParameterSuffix) + "(std::string _pg_prename, const " + support.pointerType + " _pg_pkt1, const " + support.pointerType + " _pg_pkt2)\n");
+            compareSource->write("std::string compare" + (support.prefix + name + support.packetParameterSuffix) + "(std::string pg_prename, const " + support.pointerType + " pg_pkt1, const " + support.pointerType + " pg_pkt2)\n");
         else
-            compareSource->write("std::string " + typeName + "::compare(std::string _pg_prename, const " + support.pointerType + " _pg_pkt1, const " + support.pointerType + " _pg_pkt2)\n");
+            compareSource->write("std::string " + typeName + "::compare(std::string pg_prename, const " + support.pointerType + " pg_pkt1, const " + support.pointerType + " pg_pkt2)\n");
 
         compareSource->write("{\n");
-        compareSource->write(TAB_IN + "std::string _pg_report;\n");
+        compareSource->write(TAB_IN + "std::string pg_report;\n");
 
         if(numDecodes > 0)
         {
             compareSource->makeLineSeparator();
             compareSource->write(TAB_IN + "// Structures to decode into\n");
-            compareSource->write(TAB_IN + structName + " _pg_struct1, _pg_struct2;\n");
+            compareSource->write(TAB_IN + structName + " pg_struct1, pg_struct2;\n");
 
             compareSource->makeLineSeparator();
-            compareSource->write(TAB_IN + "if(_pg_prename.empty())\n");
-            compareSource->write(TAB_IN + TAB_IN + "_pg_prename = \"" + name + "\";\n");
+            compareSource->write(TAB_IN + "if(pg_prename.empty())\n");
+            compareSource->write(TAB_IN + TAB_IN + "pg_prename = \"" + name + "\";\n");
 
             if(support.language == ProtocolSupport::c_language)
             {
                 // In C we need explicity initializers
                 compareSource->makeLineSeparator();
                 compareSource->write(TAB_IN + "// All zeroes before decoding\n");
-                compareSource->write(TAB_IN + "memset(&_pg_struct1, 0, sizeof(_pg_struct1));\n");
-                compareSource->write(TAB_IN + "memset(&_pg_struct2, 0, sizeof(_pg_struct2));\n");
+                compareSource->write(TAB_IN + "memset(&pg_struct1, 0, sizeof(pg_struct1));\n");
+                compareSource->write(TAB_IN + "memset(&pg_struct2, 0, sizeof(pg_struct2));\n");
 
                 compareSource->makeLineSeparator();
                 compareSource->write(TAB_IN + "// Decode each packet\n");
-                compareSource->write(TAB_IN + "if(!decode" + extendedName() + "(_pg_pkt1, &_pg_struct1) || !decode" + extendedName() + "(_pg_pkt2, &_pg_struct2))\n");
+                compareSource->write(TAB_IN + "if(!decode" + extendedName() + "(pg_pkt1, &pg_struct1) || !decode" + extendedName() + "(pg_pkt2, &pg_struct2))\n");
             }
             else
             {
                 compareSource->makeLineSeparator();
                 compareSource->write(TAB_IN + "// Decode each packet\n");
-                compareSource->write(TAB_IN + "if(!_pg_struct1.decode(_pg_pkt1) || !_pg_struct2.decode(_pg_pkt2))\n");
+                compareSource->write(TAB_IN + "if(!pg_struct1.decode(pg_pkt1) || !pg_struct2.decode(pg_pkt2))\n");
             }
 
             compareSource->write(TAB_IN + "{\n");
-            compareSource->write(TAB_IN + TAB_IN + "_pg_report = _pg_prename + \" packets failed to decode\\n\";\n");
-            compareSource->write(TAB_IN + TAB_IN + "return _pg_report;\n");
+            compareSource->write(TAB_IN + TAB_IN + "pg_report = pg_prename + \" packets failed to decode\\n\";\n");
+            compareSource->write(TAB_IN + TAB_IN + "return pg_report;\n");
             compareSource->write(TAB_IN + "}\n");
         }
         else
         {
             compareSource->makeLineSeparator();
-            compareSource->write(TAB_IN + "if(_pg_prename.empty())\n");
-            compareSource->write(TAB_IN + TAB_IN + "_pg_prename = \"" + name + "\";\n");
+            compareSource->write(TAB_IN + "if(pg_prename.empty())\n");
+            compareSource->write(TAB_IN + TAB_IN + "pg_prename = \"" + name + "\";\n");
 
             compareSource->makeLineSeparator();
             compareSource->write(TAB_IN + "// Check packet types\n");
-            compareSource->write(TAB_IN + "if((get" + support.protoName + "PacketID(_pg_pkt1) != get" + support.protoName + "PacketID(_pg_pkt1)) || (get"+ support.protoName + "PacketID(_pg_pkt2) != get" + (support.prefix + name + support.packetParameterSuffix) + "ID()))\n");
+            compareSource->write(TAB_IN + "if((get" + support.protoName + "PacketID(pg_pkt1) != get" + support.protoName + "PacketID(pg_pkt1)) || (get"+ support.protoName + "PacketID(pg_pkt2) != get" + (support.prefix + name + support.packetParameterSuffix) + "ID()))\n");
             compareSource->write(TAB_IN + "{\n");
-            compareSource->write(TAB_IN + TAB_IN + "_pg_report += _pg_prename + \" packet IDs are different\\n\";\n");
-            compareSource->write(TAB_IN + TAB_IN + "return _pg_report;\n");
+            compareSource->write(TAB_IN + TAB_IN + "pg_report += pg_prename + \" packet IDs are different\\n\";\n");
+            compareSource->write(TAB_IN + TAB_IN + "return pg_report;\n");
             compareSource->write(TAB_IN + "}\n");
         }
 
         compareSource->makeLineSeparator();
         compareSource->write(TAB_IN + "// Check packet sizes. Even if sizes are different the packets may contain the same result\n");
-        compareSource->write(TAB_IN + "if(get" + support.protoName + "PacketSize(_pg_pkt1) != get" + support.protoName + "PacketSize(_pg_pkt2))\n");
-        compareSource->write(TAB_IN + TAB_IN + "_pg_report += _pg_prename + \" packet sizes are different\\n\";\n");
+        compareSource->write(TAB_IN + "if(get" + support.protoName + "PacketSize(pg_pkt1) != get" + support.protoName + "PacketSize(pg_pkt2))\n");
+        compareSource->write(TAB_IN + TAB_IN + "pg_report += pg_prename + \" packet sizes are different\\n\";\n");
 
         if(numDecodes > 0)
         {
             compareSource->makeLineSeparator();
 
             if(support.language == ProtocolSupport::c_language)
-                compareSource->write(TAB_IN + "_pg_report += compare" + structName + "(_pg_prename, &_pg_struct1, &_pg_struct2);\n");
+                compareSource->write(TAB_IN + "pg_report += compare" + structName + "(pg_prename, &pg_struct1, &pg_struct2);\n");
             else
-                compareSource->write(TAB_IN + "_pg_report += _pg_struct1.compare(_pg_prename, &_pg_struct2);\n");
+                compareSource->write(TAB_IN + "pg_report += pg_struct1.compare(pg_prename, &pg_struct2);\n");
         }
 
         compareSource->makeLineSeparator();
-        compareSource->write(TAB_IN + "return _pg_report;\n");
+        compareSource->write(TAB_IN + "return pg_report;\n");
         compareSource->write("\n");
 
         if(support.language == ProtocolSupport::c_language)
@@ -841,82 +841,82 @@ void ProtocolPacket::createStructurePacketFunctions(void)
         printSource->makeLineSeparator();
         printSource->write("/*!\n");
         printSource->write(" * Generate a string that describes the contents of a " + name + " packet\n");
-        printSource->write(" * \\param _pg_prename is prepended to the name of the data field in the report\n");
-        printSource->write(" * \\param _pg_pkt is the data to print\n");
-        printSource->write(" * \\return a string describing the contents of _pg_pkt\n");
+        printSource->write(" * \\param pg_prename is prepended to the name of the data field in the report\n");
+        printSource->write(" * \\param pg_pkt is the data to print\n");
+        printSource->write(" * \\return a string describing the contents of pg_pkt\n");
         printSource->write(" */\n");
         if(support.language == ProtocolSupport::c_language)
-            printSource->write("std::string textPrint" + (support.prefix + name + support.packetParameterSuffix) + "(std::string _pg_prename, const " + support.pointerType + " _pg_pkt)\n");
+            printSource->write("std::string textPrint" + (support.prefix + name + support.packetParameterSuffix) + "(std::string pg_prename, const " + support.pointerType + " pg_pkt)\n");
         else
-            printSource->write("std::string " + typeName + "::textPrint(std::string _pg_prename, const " + support.pointerType + " _pg_pkt)\n");
+            printSource->write("std::string " + typeName + "::textPrint(std::string pg_prename, const " + support.pointerType + " pg_pkt)\n");
         printSource->write("{\n");
-        printSource->write(TAB_IN + "std::string _pg_report;\n");
+        printSource->write(TAB_IN + "std::string pg_report;\n");
 
         if(numDecodes > 0)
         {
             printSource->makeLineSeparator();
             printSource->write(TAB_IN + "// Structure to decode into\n");
-            printSource->write(TAB_IN + structName + " _pg_user;\n");
+            printSource->write(TAB_IN + structName + " pg_user;\n");
 
             printSource->makeLineSeparator();
-            printSource->write(TAB_IN + "if(_pg_prename.empty())\n");
-            printSource->write(TAB_IN + TAB_IN + "_pg_prename = \"" + name + "\";\n");
+            printSource->write(TAB_IN + "if(pg_prename.empty())\n");
+            printSource->write(TAB_IN + TAB_IN + "pg_prename = \"" + name + "\";\n");
 
             if(support.language == ProtocolSupport::c_language)
             {
                 // In C we need explicity initializers
                 printSource->makeLineSeparator();
                 printSource->write(TAB_IN + "// All zeroes before decoding\n");
-                printSource->write(TAB_IN + "memset(&_pg_user, 0, sizeof(_pg_user));\n");
+                printSource->write(TAB_IN + "memset(&pg_user, 0, sizeof(pg_user));\n");
 
                 printSource->makeLineSeparator();
                 printSource->write(TAB_IN + "// Decode packet\n");
-                printSource->write(TAB_IN + "if(!decode" + extendedName() + "(_pg_pkt, &_pg_user))\n");
+                printSource->write(TAB_IN + "if(!decode" + extendedName() + "(pg_pkt, &pg_user))\n");
             }
             else
             {
                 printSource->makeLineSeparator();
                 printSource->write(TAB_IN + "// Decode packet\n");
-                printSource->write(TAB_IN + "if(!_pg_user.decode(_pg_pkt))\n");
+                printSource->write(TAB_IN + "if(!pg_user.decode(pg_pkt))\n");
 
             }
 
             printSource->write(TAB_IN + "{\n");
-            printSource->write(TAB_IN + TAB_IN + "_pg_report = _pg_prename + \" packet failed to decode\\n\";\n");
-            printSource->write(TAB_IN + TAB_IN + "return _pg_report;\n");
+            printSource->write(TAB_IN + TAB_IN + "pg_report = pg_prename + \" packet failed to decode\\n\";\n");
+            printSource->write(TAB_IN + TAB_IN + "return pg_report;\n");
             printSource->write(TAB_IN + "}\n");
         }
         else
         {
             printSource->makeLineSeparator();
-            printSource->write(TAB_IN + "if(_pg_prename.empty())\n");
-            printSource->write(TAB_IN + TAB_IN + "_pg_prename = \"" + name + "\";\n");
+            printSource->write(TAB_IN + "if(pg_prename.empty())\n");
+            printSource->write(TAB_IN + TAB_IN + "pg_prename = \"" + name + "\";\n");
 
             printSource->makeLineSeparator();
             printSource->write(TAB_IN + "// Check packet type\n");
-            printSource->write(TAB_IN + "if(get"+ support.protoName + "PacketID(_pg_pkt) != get" + (support.prefix + name + support.packetParameterSuffix) + "ID())\n");
+            printSource->write(TAB_IN + "if(get"+ support.protoName + "PacketID(pg_pkt) != get" + (support.prefix + name + support.packetParameterSuffix) + "ID())\n");
             printSource->write(TAB_IN + "{\n");
-            printSource->write(TAB_IN + TAB_IN + "_pg_report += _pg_prename + \" packet ID is incorrect\\n\";\n");
-            printSource->write(TAB_IN + TAB_IN + "return _pg_report;\n");
+            printSource->write(TAB_IN + TAB_IN + "pg_report += pg_prename + \" packet ID is incorrect\\n\";\n");
+            printSource->write(TAB_IN + TAB_IN + "return pg_report;\n");
             printSource->write(TAB_IN + "}\n");
         }
 
         printSource->makeLineSeparator();
         printSource->write(TAB_IN + "// Print the packet size\n");
-        printSource->write(TAB_IN + "_pg_report += _pg_prename + \" packet size is \" + std::to_string(get" + support.protoName + "PacketSize(_pg_pkt)) + \"\\n\";\n");
+        printSource->write(TAB_IN + "pg_report += pg_prename + \" packet size is \" + std::to_string(get" + support.protoName + "PacketSize(pg_pkt)) + \"\\n\";\n");
 
         if(numDecodes > 0)
         {
             printSource->makeLineSeparator();
 
             if(support.language == ProtocolSupport::c_language)
-                printSource->write(TAB_IN + "_pg_report += textPrint" + structName + "(_pg_prename, &_pg_user);\n");
+                printSource->write(TAB_IN + "pg_report += textPrint" + structName + "(pg_prename, &pg_user);\n");
             else
-                printSource->write(TAB_IN + "_pg_report += _pg_user.textPrint(_pg_prename);\n");
+                printSource->write(TAB_IN + "pg_report += pg_user.textPrint(pg_prename);\n");
         }
 
         printSource->makeLineSeparator();
-        printSource->write(TAB_IN + "return _pg_report;\n");
+        printSource->write(TAB_IN + "return pg_report;\n");
         printSource->write("\n");
         if(support.language == ProtocolSupport::c_language)
             printSource->write("}// textPrint" + (support.prefix + name + support.packetParameterSuffix) + "\n");
@@ -932,7 +932,7 @@ void ProtocolPacket::createStructurePacketFunctions(void)
  * Get the signature of the packet structure encode function, without semicolon or
  * comments or line feed, for the prototype or actual function.
  * \param insource should be true to indicate this signature is in source code
- *        (i.e. not a prototype) which determines if the "_pg_" decoration is
+ *        (i.e. not a prototype) which determines if the "pg_" decoration is
  *        used as well as c++ access specifiers.
  * \return the encode signature
  */
@@ -943,7 +943,7 @@ std::string ProtocolPacket::getStructurePacketEncodeSignature(bool insource) con
     int numEncodes = getNumberOfEncodeParameters();
 
     if(insource)
-        pg = "_pg_";
+        pg = "pg_";
 
     if(support.language == ProtocolSupport::c_language)
     {
@@ -1019,48 +1019,48 @@ std::string ProtocolPacket::getStructurePacketEncodeBody(void) const
     output += " * \\brief " + getPacketEncodeBriefComment() + "\n";
     output += " *\n";
     output += ProtocolParser::outputLongComment(" * ", comment) + "\n";
-    output += " * \\param _pg_pkt points to the packet which will be created by this function\n";
+    output += " * \\param pg_pkt points to the packet which will be created by this function\n";
     if((numEncodes > 0) && (support.language == ProtocolSupport::c_language))
-        output += " * \\param _pg_user points to the user data that will be encoded in _pg_pkt\n";
+        output += " * \\param pg_user points to the user data that will be encoded in pg_pkt\n";
     if(ids.size() > 1)
-        output += " * \\param _pg_id is the packet identifier for _pg_pkt\n";
+        output += " * \\param pg_id is the packet identifier for pg_pkt\n";
     output += " */\n";
     output += getStructurePacketEncodeSignature(true) + "\n";
     output += "{\n";
 
     if(getNumberOfEncodes() > 0)
-        output += TAB_IN + "uint8_t* _pg_data = get" + support.protoName + "PacketData(_pg_pkt);\n";
+        output += TAB_IN + "uint8_t* pg_data = get" + support.protoName + "PacketData(pg_pkt);\n";
 
-    output += TAB_IN + "int _pg_byteindex = 0;\n";
+    output += TAB_IN + "int pg_byteindex = 0;\n";
 
     if(usestempencodebitfields)
-        output += TAB_IN + "unsigned int _pg_tempbitfield = 0;\n";
+        output += TAB_IN + "unsigned int pg_tempbitfield = 0;\n";
 
     if(usestempencodelongbitfields)
-        output += TAB_IN + "uint64_t _pg_templongbitfield = 0;\n";
+        output += TAB_IN + "uint64_t pg_templongbitfield = 0;\n";
 
     if(numbitfieldgroupbytes > 0)
     {
-        output += TAB_IN + "int _pg_bitfieldindex = 0;\n";
-        output += TAB_IN + "uint8_t _pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
+        output += TAB_IN + "int pg_bitfieldindex = 0;\n";
+        output += TAB_IN + "uint8_t pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
     }
 
     if(needsEncodeIterator)
-        output += TAB_IN + "unsigned _pg_i = 0;\n";
+        output += TAB_IN + "unsigned pg_i = 0;\n";
 
     if(needs2ndEncodeIterator)
-        output += TAB_IN + "unsigned _pg_j = 0;\n";
+        output += TAB_IN + "unsigned pg_j = 0;\n";
 
     int bitcount = 0;
     for(std::size_t i = 0; i < encodables.size(); i++)
     {
-        output += "\n";
+        ProtocolFile::makeLineSeparator(output);
         output += encodables[i]->getEncodeString(&bitcount, true);
     }
 
     std::string id;
     if(ids.size() > 1)
-        id = "_pg_id";
+        id = "pg_id";
     else if(support.language == ProtocolSupport::c_language)
         id = "get" + support.prefix + name + support.packetParameterSuffix + "ID()";
     else
@@ -1068,7 +1068,7 @@ std::string ProtocolPacket::getStructurePacketEncodeBody(void) const
 
     ProtocolFile::makeLineSeparator(output);
     output += TAB_IN + "// complete the process of creating the packet\n";
-    output += TAB_IN + "finish" + support.protoName + "Packet(_pg_pkt, _pg_byteindex, " + id + ");\n";
+    output += TAB_IN + "finish" + support.protoName + "Packet(pg_pkt, pg_byteindex, " + id + ");\n";
 
     ProtocolFile::makeLineSeparator(output);
     if(support.language == ProtocolSupport::c_language)
@@ -1085,7 +1085,7 @@ std::string ProtocolPacket::getStructurePacketEncodeBody(void) const
  * Get the signature of the packet structure decode function, without semicolon or
  * comments or line feed, for the prototype or actual function.
  * \param insource should be true to indicate this signature is in source code
- *        (i.e. not a prototype) which determines if the "_pg_" decoration is
+ *        (i.e. not a prototype) which determines if the "pg_" decoration is
  *        used as well as c++ access specifiers.
  * \return the decode signature
  */
@@ -1097,7 +1097,7 @@ std::string ProtocolPacket::getStructurePacketDecodeSignature(bool insource) con
     int numDecodes = getNumberOfDecodeParameters();
 
     if(insource)
-        pg = "_pg_";
+        pg = "pg_";
 
     if(support.language == ProtocolSupport::c_language)
     {
@@ -1176,61 +1176,61 @@ std::string ProtocolPacket::getStructurePacketDecodeBody(void) const
         output += " * \\brief " + getPacketDecodeBriefComment() + "\n";
         output += " *\n";
         output += ProtocolParser::outputLongComment(" * ", comment) + "\n";
-        output += " * \\param _pg_pkt points to the packet being decoded by this function\n";
+        output += " * \\param pg_pkt points to the packet being decoded by this function\n";
         if((getNumberOfDecodeParameters() > 0) && (support.language == ProtocolSupport::c_language))
-            output += " * \\param _pg_user receives the data decoded from the packet\n";
+            output += " * \\param pg_user receives the data decoded from the packet\n";
         output += " * \\return " + getReturnCode(false) + " is returned if the packet ID or size is wrong, else " + getReturnCode(true) + "\n";
         output += " */\n";
         output += getStructurePacketDecodeSignature(true) + "\n";
         output += "{\n";
-        output += TAB_IN + "int _pg_numbytes;\n";
-        output += TAB_IN + "int _pg_byteindex = 0;\n";
-        output += TAB_IN + "const uint8_t* _pg_data;\n";
+        output += TAB_IN + "int pg_numbytes;\n";
+        output += TAB_IN + "int pg_byteindex = 0;\n";
+        output += TAB_IN + "const uint8_t* pg_data;\n";
 
         if(usestempdecodebitfields)
-            output += TAB_IN + "unsigned int _pg_tempbitfield = 0;\n";
+            output += TAB_IN + "unsigned int pg_tempbitfield = 0;\n";
 
         if(usestempdecodelongbitfields)
-            output += TAB_IN + "uint64_t _pg_templongbitfield = 0;\n";
+            output += TAB_IN + "uint64_t pg_templongbitfield = 0;\n";
 
         if(numbitfieldgroupbytes > 0)
         {
-            output += TAB_IN + "int _pg_bitfieldindex = 0;\n";
-            output += TAB_IN + "uint8_t _pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
+            output += TAB_IN + "int pg_bitfieldindex = 0;\n";
+            output += TAB_IN + "uint8_t pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
         }
 
         if(needsDecodeIterator)
-            output += TAB_IN + "unsigned _pg_i = 0;\n";
+            output += TAB_IN + "unsigned pg_i = 0;\n";
         if(needs2ndDecodeIterator)
-            output += TAB_IN + "unsigned _pg_j = 0;\n";
+            output += TAB_IN + "unsigned pg_j = 0;\n";
         output += "\n";
 
         if(ids.size() <= 1)
         {
             output += TAB_IN + "// Verify the packet identifier\n";
-            output += TAB_IN + "if(get"+ support.protoName + "PacketID(_pg_pkt) != " + id + ")\n";
+            output += TAB_IN + "if(get"+ support.protoName + "PacketID(pg_pkt) != " + id + ")\n";
         }
         else
         {
             output += TAB_IN + "// Verify the packet identifier, multiple options exist\n";
-            output += TAB_IN + "uint32_t _pg_packetid = get"+ support.protoName + "PacketID(_pg_pkt);\n";
-            output += TAB_IN + "if( _pg_packetid != " + ids.at(0);
+            output += TAB_IN + "uint32_t pg_packetid = get"+ support.protoName + "PacketID(pg_pkt);\n";
+            output += TAB_IN + "if( pg_packetid != " + ids.at(0);
             for(std::size_t i = 1; i < ids.size(); i++)
-                output += " &&\n" + TAB_IN + TAB_IN + "_pg_packetid != " + ids.at(i);
+                output += " &&\n" + TAB_IN + TAB_IN + "pg_packetid != " + ids.at(i);
             output += " )\n";
         }
         output += TAB_IN + TAB_IN + "return " + getReturnCode(false) + ";\n";
         output += "\n";
         output += TAB_IN + "// Verify the packet size\n";
-        output += TAB_IN + "_pg_numbytes = get" + support.protoName + "PacketSize(_pg_pkt);\n";
+        output += TAB_IN + "pg_numbytes = get" + support.protoName + "PacketSize(pg_pkt);\n";
         if(support.language == ProtocolSupport::c_language)
-            output += TAB_IN + "if(_pg_numbytes < get" + support.prefix + name + "MinDataLength())\n";
+            output += TAB_IN + "if(pg_numbytes < get" + support.prefix + name + "MinDataLength())\n";
         else
-            output += TAB_IN + "if(_pg_numbytes < minLength())\n";
+            output += TAB_IN + "if(pg_numbytes < minLength())\n";
         output += TAB_IN + TAB_IN + "return " + getReturnCode(false) + ";\n";
         output += "\n";
         output += TAB_IN + "// The raw data from the packet\n";
-        output += TAB_IN + "_pg_data = get" + support.protoName + "PacketDataConst(_pg_pkt);\n";
+        output += TAB_IN + "pg_data = get" + support.protoName + "PacketDataConst(pg_pkt);\n";
         output += "\n";
         if(defaults)
         {
@@ -1264,7 +1264,7 @@ std::string ProtocolPacket::getStructurePacketDecodeBody(void) const
         {
             ProtocolFile::makeLineSeparator(output);
             output += TAB_IN + "// Used variable length arrays or dependent fields, check actual length\n";
-            output += TAB_IN + "if(_pg_numbytes < _pg_byteindex)\n";
+            output += TAB_IN + "if(pg_numbytes < pg_byteindex)\n";
             output += TAB_IN + TAB_IN + "return " + getReturnCode(false) + ";\n";
         }
 
@@ -1285,7 +1285,7 @@ std::string ProtocolPacket::getStructurePacketDecodeBody(void) const
         output += " * \\brief " + getPacketDecodeBriefComment() + "\n";
         output += " *\n";
         output += ProtocolParser::outputLongComment(" * ", comment) + "\n";
-        output += " * \\param _pg_pkt points to the packet being decoded by this function\n";
+        output += " * \\param pg_pkt points to the packet being decoded by this function\n";
         output += " * \\return " + getReturnCode(false) + " is returned if the packet ID is wrong, else " + getReturnCode(true) + "\n";
         output += " */\n";
         output += getStructurePacketDecodeSignature(true) + "\n";
@@ -1293,15 +1293,15 @@ std::string ProtocolPacket::getStructurePacketDecodeBody(void) const
         if(ids.size() <= 1)
         {
             output += TAB_IN + "// Verify the packet identifier\n";
-            output += TAB_IN + "if(get"+ support.protoName + "PacketID(_pg_pkt) != " + id + ")\n";
+            output += TAB_IN + "if(get"+ support.protoName + "PacketID(pg_pkt) != " + id + ")\n";
         }
         else
         {
             output += TAB_IN + "// Verify the packet identifier, multiple options exist\n";
-            output += TAB_IN + "uint32_t _pg_packetid = get"+ support.protoName + "PacketID(_pg_pkt);\n";
-            output += TAB_IN + "if( _pg_packetid != " + ids.at(0);
+            output += TAB_IN + "uint32_t pg_packetid = get"+ support.protoName + "PacketID(pg_pkt);\n";
+            output += TAB_IN + "if( pg_packetid != " + ids.at(0);
             for(std::size_t i = 1; i < ids.size(); i++)
-                output += " &&\n" + TAB_IN + TAB_IN + "_pg_packetid != " + ids.at(i);
+                output += " &&\n" + TAB_IN + TAB_IN + "pg_packetid != " + ids.at(i);
             output += " )\n";
         }
         output += TAB_IN + TAB_IN + "return " + getReturnCode(false) + ";\n";
@@ -1365,7 +1365,7 @@ void ProtocolPacket::createPacketFunctions(void)
  * Get the signature of the packet encode function, without semicolon or
  * comments or line feed, for the prototype or actual function.
  * \param insource should be true to indicate this signature is in source code
- *        (i.e. not a prototype) which determines if the "_pg_" decoration is
+ *        (i.e. not a prototype) which determines if the "pg_" decoration is
  *        used as well as c++ access specifiers.
  * \return the encode signature
  */
@@ -1375,7 +1375,7 @@ std::string ProtocolPacket::getParameterPacketEncodeSignature(bool insource) con
     std::string pg;
 
     if(insource)
-        pg = "_pg_";
+        pg = "pg_";
 
     if(support.language == ProtocolSupport::c_language)
     {
@@ -1440,7 +1440,7 @@ std::string ProtocolPacket::getParameterPacketEncodeBody(void) const
     // The string that gets the identifier for the packet
     std::string id;
     if(ids.size() > 1)
-        id = "_pg_id";
+        id = "pg_id";
     else if(support.language == ProtocolSupport::c_language)
         id = "get" + support.prefix + name + support.packetParameterSuffix + "ID()";
     else
@@ -1450,12 +1450,12 @@ std::string ProtocolPacket::getParameterPacketEncodeBody(void) const
     output += " * \\brief " + getPacketEncodeBriefComment() + "\n";
     output += " *\n";
     output += ProtocolParser::outputLongComment(" * ", comment) + "\n";
-    output += " * \\param _pg_pkt points to the packet which will be created by this function\n";
+    output += " * \\param pg_pkt points to the packet which will be created by this function\n";
     for(i = 0; i < encodables.size(); i++)
         output += encodables.at(i)->getEncodeParameterComment();
 
     if(ids.size() > 1)
-        output += " * \\param id is the packet identifier for _pg_pkt\n";
+        output += " * \\param id is the packet identifier for pg_pkt\n";
 
     output += " */\n";
     output += getParameterPacketEncodeSignature(true) + "\n";
@@ -1463,26 +1463,26 @@ std::string ProtocolPacket::getParameterPacketEncodeBody(void) const
 
     if(!encodedLength.isZeroLength())
     {
-        output += TAB_IN + "uint8_t* _pg_data = get"+ support.protoName + "PacketData(_pg_pkt);\n";
-        output += TAB_IN + "int _pg_byteindex = 0;\n";
+        output += TAB_IN + "uint8_t* pg_data = get"+ support.protoName + "PacketData(pg_pkt);\n";
+        output += TAB_IN + "int pg_byteindex = 0;\n";
 
         if(usestempencodebitfields)
-            output += TAB_IN + "unsigned int _pg_tempbitfield = 0;\n";
+            output += TAB_IN + "unsigned int pg_tempbitfield = 0;\n";
 
         if(usestempencodelongbitfields)
-            output += TAB_IN + "uint64_t _pg_templongbitfield = 0;\n";
+            output += TAB_IN + "uint64_t pg_templongbitfield = 0;\n";
 
         if(numbitfieldgroupbytes > 0)
         {
-            output += TAB_IN + "int _pg_bitfieldindex = 0;\n";
-            output += TAB_IN + "uint8_t _pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
+            output += TAB_IN + "int pg_bitfieldindex = 0;\n";
+            output += TAB_IN + "uint8_t pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
         }
 
         if(needsEncodeIterator)
-            output += TAB_IN + "unsigned _pg_i = 0;\n";
+            output += TAB_IN + "unsigned pg_i = 0;\n";
 
         if(needs2ndEncodeIterator)
-            output += TAB_IN + "unsigned _pg_j = 0;\n";
+            output += TAB_IN + "unsigned pg_j = 0;\n";
 
         // Keep our own track of the bitcount so we know what to do when we close the bitfield
         for(i = 0; i < encodables.size(); i++)
@@ -1493,13 +1493,13 @@ std::string ProtocolPacket::getParameterPacketEncodeBody(void) const
 
         ProtocolFile::makeLineSeparator(output);
         output += TAB_IN + "// complete the process of creating the packet\n";
-        output += TAB_IN + "finish" + support.protoName + "Packet(_pg_pkt, _pg_byteindex, " + id + ");\n";
+        output += TAB_IN + "finish" + support.protoName + "Packet(pg_pkt, pg_byteindex, " + id + ");\n";
     }
     else
     {
         ProtocolFile::makeLineSeparator(output);
         output += TAB_IN + "// Zero length packet, no data encoded\n";
-        output += TAB_IN + "finish" + support.protoName + "Packet(_pg_pkt, 0, " + id + ");\n";
+        output += TAB_IN + "finish" + support.protoName + "Packet(pg_pkt, 0, " + id + ");\n";
     }
 
     ProtocolFile::makeLineSeparator(output);
@@ -1517,7 +1517,7 @@ std::string ProtocolPacket::getParameterPacketEncodeBody(void) const
  * Get the signature of the packet decode function, without semicolon or
  * comments or line feed, for the prototype or actual function.
  * \param insource should be true to indicate this signature is in source code
- *        (i.e. not a prototype) which determines if the "_pg_" decoration is
+ *        (i.e. not a prototype) which determines if the "pg_" decoration is
  *        used as well as c++ access specifiers.
  * \return the decode signature
  */
@@ -1527,7 +1527,7 @@ std::string ProtocolPacket::getParameterPacketDecodeSignature(bool insource) con
     std::string pg;
 
     if(insource)
-        pg = "_pg_";
+        pg = "pg_";
 
     if(support.language == ProtocolSupport::c_language)
     {
@@ -1599,7 +1599,7 @@ std::string ProtocolPacket::getParameterPacketDecodeBody(void) const
     output += " * \\brief " + getPacketDecodeBriefComment() + "\n";
     output += " *\n";
     output += ProtocolParser::outputLongComment(" * ", comment) + "\n";
-    output += " * \\param _pg_pkt points to the packet being decoded by this function\n";
+    output += " * \\param pg_pkt points to the packet being decoded by this function\n";
     for(i = 0; i < encodables.size(); i++)
         output += encodables.at(i)->getDecodeParameterComment();
 
@@ -1615,35 +1615,35 @@ std::string ProtocolPacket::getParameterPacketDecodeBody(void) const
     if(!encodedLength.isZeroLength())
     {
         if(usestempdecodebitfields)
-            output += TAB_IN + "unsigned int _pg_tempbitfield = 0;\n";
+            output += TAB_IN + "unsigned int pg_tempbitfield = 0;\n";
 
         if(usestempdecodelongbitfields)
-            output += TAB_IN + "uint64_t _pg_templongbitfield = 0;\n";
+            output += TAB_IN + "uint64_t pg_templongbitfield = 0;\n";
 
         if(numbitfieldgroupbytes > 0)
         {
-            output += TAB_IN + "int _pg_bitfieldindex = 0;\n";
-            output += TAB_IN + "uint8_t _pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
+            output += TAB_IN + "int pg_bitfieldindex = 0;\n";
+            output += TAB_IN + "uint8_t pg_bitfieldbytes[" + std::to_string(numbitfieldgroupbytes) + "];\n";
         }
 
         if(needsDecodeIterator)
-            output += TAB_IN + "unsigned _pg_i = 0;\n";
+            output += TAB_IN + "unsigned pg_i = 0;\n";
         if(needs2ndDecodeIterator)
-            output += TAB_IN + "unsigned _pg_j = 0;\n";
-        output += TAB_IN + "int _pg_byteindex = 0;\n";
-        output += TAB_IN + "const uint8_t* _pg_data = get" + support.protoName + "PacketDataConst(_pg_pkt);\n";
-        output += TAB_IN + "int _pg_numbytes = get" + support.protoName + "PacketSize(_pg_pkt);\n";
+            output += TAB_IN + "unsigned pg_j = 0;\n";
+        output += TAB_IN + "int pg_byteindex = 0;\n";
+        output += TAB_IN + "const uint8_t* pg_data = get" + support.protoName + "PacketDataConst(pg_pkt);\n";
+        output += TAB_IN + "int pg_numbytes = get" + support.protoName + "PacketSize(pg_pkt);\n";
         output += "\n";
 
         if(ids.size() <= 1)
         {
             output += TAB_IN + "// Verify the packet identifier\n";
-            output += TAB_IN + "if(get"+ support.protoName + "PacketID(_pg_pkt) != " + id + ")\n";
+            output += TAB_IN + "if(get"+ support.protoName + "PacketID(pg_pkt) != " + id + ")\n";
         }
         else
         {
             output += TAB_IN + "// Verify the packet identifier, multiple options exist\n";
-            output += TAB_IN + "uint32_t packetid = get"+ support.protoName + "PacketID(_pg_pkt);\n";
+            output += TAB_IN + "uint32_t packetid = get"+ support.protoName + "PacketID(pg_pkt);\n";
             output += TAB_IN + "if( packetid != " + ids.at(0);
             for(i = 1; i < ids.size(); i++)
                 output += " &&\n        packetid != " + ids.at(i);
@@ -1653,9 +1653,9 @@ std::string ProtocolPacket::getParameterPacketDecodeBody(void) const
 
         output += "\n";
         if(support.language == ProtocolSupport::c_language)
-            output += TAB_IN + "if(_pg_numbytes < get" + support.prefix + name + "MinDataLength())\n";
+            output += TAB_IN + "if(pg_numbytes < get" + support.prefix + name + "MinDataLength())\n";
         else
-            output += TAB_IN + "if(_pg_numbytes < minLength())\n";
+            output += TAB_IN + "if(pg_numbytes < minLength())\n";
         output += TAB_IN + TAB_IN + "return 0;\n";
         if(defaults)
         {
@@ -1687,7 +1687,7 @@ std::string ProtocolPacket::getParameterPacketDecodeBody(void) const
         {
             ProtocolFile::makeLineSeparator(output);
             output += TAB_IN + "// Used variable length arrays or dependent fields, check actual length\n";
-            output += TAB_IN + "if(_pg_numbytes < _pg_byteindex)\n";
+            output += TAB_IN + "if(pg_numbytes < pg_byteindex)\n";
             output += TAB_IN + TAB_IN + "return " + getReturnCode(false) + ";\n";
         }
 
@@ -1707,12 +1707,12 @@ std::string ProtocolPacket::getParameterPacketDecodeBody(void) const
         if(ids.size() <= 1)
         {
             output += TAB_IN + "// Verify the packet identifier\n";
-            output += TAB_IN + "if(get"+ support.protoName + "PacketID(_pg_pkt) != " + id + ")\n";
+            output += TAB_IN + "if(get"+ support.protoName + "PacketID(pg_pkt) != " + id + ")\n";
         }
         else
         {
             output += TAB_IN + "// Verify the packet identifier, multiple options exist\n";
-            output += TAB_IN + "uint32_t packetid = get"+ support.protoName + "PacketID(_pg_pkt);\n";
+            output += TAB_IN + "uint32_t packetid = get"+ support.protoName + "PacketID(pg_pkt);\n";
             output += TAB_IN + "if( packetid != " + ids.at(0);
             for(i = 1; i < ids.size(); i++)
                 output += " &&\n        packetid != " + ids.at(i);

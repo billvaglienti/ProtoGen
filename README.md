@@ -19,22 +19,22 @@ These problems can be averted if the internal data representation is converted t
 2. CPU time is spent at both the receiver and transmitter to perform the ICD interpretation.
 3. The communications protocol is typically written at least three times: the encode (transmit), the decode (receive), and the documentation (ICD). Keeping all three implementations in sync is challenging and a common source of bugs.
 
-ProtoGen is a tool that takes a xml protocol description and generates html for documentation, and C or C++ source code for encoding and decoding the data. This alleviates much of the challenge and bugs in protocol development. The generated code is highly portable, readable, efficient, and well commented. It is suitable for inclusion in almost any C/C++ compiler environment.
+ProtoGen is a tool that takes a single xml protocol description and generates html for documentation, and C or C++ source code for encoding and decoding the data. This alleviates much of the challenge and bugs in protocol development. The generated code is highly portable, readable, efficient, and well commented. It is suitable for inclusion in almost any C/C++ compiler environment.
 
-This document refers to ProtoGen version 3.6. Source code for ProtoGen is available on [github](https://github.com/billvaglienti/ProtoGen).
+This document refers to ProtoGen version 3.7. Source code for ProtoGen is available on [github](https://github.com/billvaglienti/ProtoGen).
 
 ---
 
 Build
 =====
 
-ProtoGen by default is built using Qt. See [this page](https://doc.qt.io/qt-5/topics-app-development.html) for information on building for your OS.
+ProtoGen by default is built using Qt, although it does not use any Qt features; so any modern C++ compiler environemnt should suffice. See [this page](https://doc.qt.io/) for information on building for your OS.
 
 For Ubuntu, install the dev tools with
 
 ```bash
 sudo apt update
-sudo apt install qtbase5-dev qt5-qmake cmake
+sudo apt install qtbase6-dev qt6-qmake cmake
 ```
 
 The project can then be built in the Qt Creator IDE, or in the command line with

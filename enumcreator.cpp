@@ -352,7 +352,7 @@ void EnumCreator::parse(bool nocode)
         }
 
         sourceOutput += TAB_IN + "}\n";
-        sourceOutput += "}\n";
+        sourceOutput += "}// " + name + "_EnumLabel\n";
 
     }// if name lookup
 
@@ -408,7 +408,7 @@ void EnumCreator::parse(bool nocode)
         }
 
         sourceOutput += TAB_IN + "}\n";
-        sourceOutput += "}\n";
+        sourceOutput += "}// " + name + "_EnumTitle\n";
 
     }// if title lookup
 
@@ -464,7 +464,7 @@ void EnumCreator::parse(bool nocode)
         }
 
         sourceOutput += TAB_IN + "}\n";
-        sourceOutput += "}\n";
+        sourceOutput += "}// " + name + "_EnumComment\n";
 
     }// if comment lookup
 
